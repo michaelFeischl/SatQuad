@@ -13,6 +13,20 @@ counting oracle and its cost bounds remain explicit assumptions, as in the
 paper. All Lean proof files compile without `sorry` or custom axioms; the two
 main theorem closures use only `propext`, `Classical.choice`, and `Quot.sound`.
 
+## At a glance
+
+| Measure | Count |
+| --- | ---: |
+| Lean files | 379 |
+| Non-comment Lean code lines | 37,231 |
+| Theorem declarations, including helper lemmas | 2,023 |
+| Definitions (`def`) | 947 |
+| Structures and inductive types | 78 |
+
+These counts cover all tracked `.lean` files, including the root import file.
+The declaration counts include public and private declarations; all proof
+lemmas in this project use Lean's `theorem` keyword.
+
 ## Build and verify
 
 Requires Linux or WSL, Git, Bash, `flock`, elan, and Python 3.12 or later.
