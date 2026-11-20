@@ -1,4 +1,4 @@
-"""Precision sweep on structured networks and relative accuracy on localized bumps."""
+"""SAT versus uniform MC on 8D and 12D localized bumps."""
 import argparse
 import csv
 from dataclasses import dataclass
@@ -8,7 +8,7 @@ from time import perf_counter
 
 import numpy as np
 
-from compare_mc import BATCH, Network, evaluate, reference
+from network_utils import BATCH, Network, evaluate
 from relu_quadrature import approximate
 
 
@@ -28,10 +28,6 @@ class Case:
 
     def values(self, x):
         # Evaluate equivalent vectorized formulas to give MC a fast baseline.
-        if self.name == "Oblique hinge":
-            return np.maximum(0, 0.5 * (x[:, 0] + x[:, 1]) - 0.25)
-        if self.name == "Maximum":
-            return np.maximum(x[:, 0], x[:, 1])
         distance = np.abs(x - 0.5) if self.centered else x
         return np.maximum(0, self.radius - distance.sum(axis=1))
 
@@ -89,7 +85,7 @@ def bump_reference(case, seed):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("suite", choices=("structured", "bumps"))
+    parser.add_argument("suite", nargs="?", choices=("bumps",), default="bumps")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--seed", type=int, default=20261120)
     parser.add_argument("--mc-repeats", type=int, default=11)
@@ -97,19 +93,12 @@ def main():
                         help="draw 2**p independent uniform samples for each listed p")
     parser.add_argument("--sat-repeats", type=int, default=3)
     args = parser.parse_args()
-    if (args.seed < 0 or args.mc_repeats < 1 or args.sat_repeats < 0
+    if (args.seed < 0 or args.mc_repeats < 1 or args.sat_repeats < 1
             or (args.mc_powers and min(args.mc_powers) < 0)):
         parser.error("invalid seed, repeat count or MC sample power")
-    if args.suite == "structured":
-        cases = [Case("Oblique hinge", 2, Network([[[0.5, 0.5]], [[1]]], [[-0.25], [0]]),
-                      (8, 10, 12, 14, 16, 18)),
-                 Case("Maximum", 2, Network([[[1, -1], [0, 1]], [[1, 1]]], [[0, 0], [0]]),
-                      (4, 5, 6, 7, 8, 10))]
-        powers = (16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28)
-    else:
-        cases = [bump(8, False, (3, 4, 6, 8)), bump(12, False, (2, 3, 4, 5)),
-                 bump(8, True, (2, 3, 4, 5))]
-        powers = (12, 14, 16, 18, 20, 22, 24, 25, 26, 27)
+    cases = [bump(8, False, (3, 4, 6, 8)), bump(12, False, (2, 3, 4, 5)),
+             bump(8, True, (2, 3, 4, 5))]
+    powers = (12, 14, 16, 18, 20, 22, 24, 25, 26, 27)
 
     fields = ["network", "dimension", "depth", "widths", "support_volume", "seed",
               "method", "k", "m", "samples", "repeat", "hits", "estimate", "seconds",
@@ -117,35 +106,28 @@ def main():
               "bound"]
     output = args.output or Path(args.suite + "_timings.csv")
     if args.sat_repeats:
-        approximate([[[1]]], [[0]], 2)
+        approximate(cases[0].net.weights, cases[0].net.biases, 2)
     with output.open("w", newline="") as f:
         writer = csv.DictWriter(f, fields)
         writer.writeheader()
         for i, case in enumerate(cases):
             entropy = [args.seed, 3 if case.radius else 4, i]
             seed = np.random.SeedSequence([*entropy, 0])
-            if case.radius:
-                ref, se, ref_n = bump_reference(case, seed)
-            else:
-                ref, se, ref_n = reference(case.net, case.d, 22, 16, seed)
+            ref, se, ref_n = bump_reference(case, seed)
             base = dict(network=case.name, dimension=case.d, depth=len(case.net.weights) - 1,
                         widths="x".join(str(len(w)) for w in case.net.weights[:-1]),
                         support_volume=case.volume if case.radius else "", seed=args.seed,
                         reference=ref, reference_se=se, reference_samples=ref_n)
-            # Independent repetitions for each timed budget. The two SAT modes
-            # are separate CNF builds and solves.
+            # Independent repetitions for each timed budget, using floor SAT.
             settings = [("SAT", case.bits, args.sat_repeats),
                         ("MC", args.mc_powers or powers, args.mc_repeats)]
-            if case.radius:
-                settings.append(("Nearest SAT", case.bits, args.sat_repeats))
             jobs = [(method, size, r) for method, sizes, repeats in settings
                     for size in sizes for r in range(1, repeats + 1)]
             np.random.default_rng([*entropy, 2]).shuffle(jobs)
             timed_mc(case, BATCH, 0)
             for method, size, repeat in jobs:
-                if method in ("SAT", "Nearest SAT"):
-                    result = approximate(case.net.weights, case.net.biases, size,
-                                         rounding="midpoint" if method == "SAT" else "nearest")
+                if method == "SAT":
+                    result = approximate(case.net.weights, case.net.biases, size)
                     value, elapsed = float(result.estimate), result.total_seconds
                     details = dict(k=result.k, m=result.m, bound=float(result.error_bound))
                 else:

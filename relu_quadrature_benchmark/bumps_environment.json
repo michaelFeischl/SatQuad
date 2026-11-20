@@ -1,0 +1,39 @@
+{
+  "started_utc": "2026-11-20T14:24:34.441818+00:00",
+  "platform": "macOS-14.8.9-arm64-arm-64bit",
+  "machine": "arm64",
+  "python": "3.12.7",
+  "packages": {
+    "pyganak": "2.9.0",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2"
+  },
+  "rounding": "floor",
+  "commands": [
+    [
+      "compare_special.py",
+      "bumps"
+    ]
+  ],
+  "threads": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "completed_utc": "2026-11-20T14:38:40.000384+00:00",
+  "data_sha256": {
+    "bumps_timings.csv": "6f6118f2e47a0b5b53eee28a27f6fdceb96e5c302c29239f20b864dc4cac94a5"
+  },
+  "hardware": {
+    "machine_model": "Mac15,12",
+    "chip_type": "Apple M3",
+    "number_processors": "proc 8:4:4",
+    "physical_memory": "24 GB"
+  },
+  "source_sha256_at_run": {
+    "relu_quadrature.py": "0661ccce17ee160f65e516c71245e90587802acba7a282c1781180a9214288e0",
+    "compare_mc.py": "3e252558289e1af01eedc2a339ac941d347dbda3eb6a11720dc66cc76636b519",
+    "compare_special.py": "2f828fb0d2dbf0ade029a892a82c50b7f6ceb6682cacf5e0b1201cf6bbd30432"
+  },
+  "note": "Existing bump trials retained. Benchmark reporting and shared utilities were subsequently refactored to remove low-dimensional experiments; source hashes identify code at measurement time."
+}

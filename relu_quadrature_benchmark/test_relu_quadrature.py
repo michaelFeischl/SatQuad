@@ -26,36 +26,39 @@ class CubeQuadratureTests(unittest.TestCase):
             w = [[[F((-1) ** j, 3) for j in range(d)], [F(1, 4)] * d],
                  [[F(1, 4), F(1, 2)]]]
             b = [[F(-1, 7), 0], [F(1, 8)]]
-            for mode in ("midpoint", "nearest"):
+            for mode in ("floor", "nearest"):
                 with self.subTest(d=d, mode=mode):
                     r = approximate(w, b, 2, input_bits=3, rounding=mode)
                     count = grid_count(w, b, 2, 3, mode)
-                    shift = F(1, 8) if mode == "midpoint" else 0
                     self.assertEqual(r.dimension, d)
                     self.assertEqual(r.count, count)
-                    self.assertEqual(r.estimate, F(count, 2 ** (3 * d + 2)) + shift)
+                    self.assertEqual(r.estimate, F(count, 2 ** (3 * d + 2)))
 
     def test_unused_coordinates_and_rounding_endpoints(self):
         w = [[[0, 0, 0]]]
         for value, expected in [(0, 0), (F(1, 8), F(1, 4)), (F(15, 16), 1)]:
             r = approximate(w, [[value]], 2, rounding="nearest")
             self.assertEqual(r.estimate, expected)
-        self.assertEqual(approximate(w, [[0]], 2).estimate, F(1, 8))
+        for value, expected in [(0, 0), (F(1, 8), 0), (F(15, 16), F(3, 4))]:
+            r = approximate(w, [[value]], 2)
+            self.assertEqual(r.estimate, expected)
+            self.assertLessEqual(abs(r.estimate - value), r.error_bound)
 
     def test_default_grid_bound(self):
         # F=max(x,y), realized with two hidden neurons.
         w, b = [[[1, -1], [0, 1]], [[1, 1]]], [[0, 0], [0]]
-        for mode in ("nearest", "midpoint"):
+        for mode in ("nearest", "floor"):
             r = approximate(w, b, 3, rounding=mode)
             self.assertLessEqual(abs(r.estimate - F(2, 3)), r.error_bound)
-            self.assertLessEqual(r.error_bound, F(1, 8))
+            certified = F(1, 8) if mode == "nearest" else F(3, 16)
+            self.assertLessEqual(r.error_bound, certified)
 
     def test_invalid_dimensions_and_count(self):
         for weights, biases in [([[[]]], [[0]]), ([[[1, 2], [1]]], [[0, 0]]),
                                 ([[[1, 2]], [[1, 2]]], [[0], [0]])]:
             with self.assertRaises(ValueError):
                 build_problem(weights, biases, 2)
-        for mode in ("nearest", "midpoint"):
+        for mode in ("nearest", "floor"):
             with self.assertRaises(ValueError):
                 approximate([[[0, 0]]], [[0]], 2, counter=lambda _: 65, rounding=mode)
 

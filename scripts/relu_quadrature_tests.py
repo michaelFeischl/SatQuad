@@ -168,7 +168,7 @@ def constants(network):
 
 
 def exact_grid_sum(pieces, m, k):
-    """Floor sum by exact affine integer formulas, independent of benchmark.py."""
+    """Floor sum by exact affine integer formulas, independent of the network encoder."""
     count = 0
     n, q = 1 << m, 1 << k
     for lo, hi, a, b in pieces:
@@ -192,7 +192,7 @@ def network_check(network, k, m=None):
     declared = {abs(v) for c in problem.cnf.clauses for v in c}
     assert declared == set(range(1, problem.cnf.nvars + 1))
     d = constants(network)
-    assert problem.error_bound == d / (1 << m) + Q(1, 1 << (k + 1))
+    assert problem.error_bound == d / (1 << m) + Q(1, 1 << k)
     if automatic_precision:
         assert d / (1 << m) <= Q(1, 1 << (k + 1))
         assert m == k or d / (1 << (m - 1)) > Q(1, 1 << (k + 1))
@@ -214,14 +214,14 @@ def network_check(network, k, m=None):
         assert brute_count(problem.cnf) == count
         STATS["whole_cnf_bruteforce_cases"] += 1
     result = rq.approximate(**network, k=k, input_bits=m, counter=lambda cnf: count)
-    assert result.estimate == Q(count, 1 << (m + k)) + Q(1, 1 << (k + 1))
+    assert result.estimate == Q(count, 1 << (m + k))
     assert abs(result.estimate - integral(pieces)) <= result.error_bound
     STATS["network_cases"] += 1
 
 
 def example_and_random_checks():
     for name, target in [("ramp", Q(3, 10)), ("hinge", Q(17, 72)), ("tent", Q(13, 72))]:
-        network = json.loads((SOURCE / "examples" / f"{name}.json").read_text())
+        network = json.loads((SOURCE / "tests" / "fixtures" / f"{name}.json").read_text())
         pieces = affine_pieces(network)
         range_check(pieces)
         assert integral(pieces) == target
@@ -248,31 +248,47 @@ def example_and_random_checks():
 
 
 def csv_checks():
-    rows = list(csv.DictReader((SOURCE / "timings.csv").open()))
-    assert len(rows) == 105
+    rows = list(csv.DictReader((SOURCE / "tests" / "fixtures" / "timings.csv").open()))
+    assert Counter(row["method"] for row in rows) == {"SAT": 105, "MC": 264}
+    mc_records = Counter()
+    for row in rows:
+        if row["method"] != "MC":
+            continue
+        name = row["network"]
+        area = {"ramp": Q(3, 10), "hinge": Q(17, 72), "tent": Q(13, 72)}[name]
+        error = abs(float(row["estimate"]) - float(area))
+        assert float(row["reference"]) == float(area)
+        assert float(row["absolute_error"]) == error
+        assert float(row["relative_error"]) == error / area
+        assert float(row["seconds"]) > 0
+        mc_records[(name, int(row["samples"]), int(row["repeat"]))] += 1
+        STATS["mc_csv_rows"] += 1
+    assert mc_records == Counter({(name, 1 << p, repeat): 1
+        for name in ("ramp", "hinge", "tent") for p in range(10, 25, 2) for repeat in range(1, 12)})
+    rows = [row for row in rows if row["method"] == "SAT"]
     cache, records = {}, Counter()
     for row in rows:
         name, k, m = row["network"], int(row["k"]), int(row["m"])
         key = name, k, m
         records[(name, k, int(row["repeat"]))] += 1
         if key not in cache:
-            network = json.loads((SOURCE / "examples" / f"{name}.json").read_text())
+            network = json.loads((SOURCE / "tests" / "fixtures" / f"{name}.json").read_text())
             pieces = affine_pieces(network)
             range_check(pieces)
             problem = rq.build_problem(**network, k=k)
             cache[key] = (exact_grid_sum(pieces, m, k), integral(pieces), problem)
         count, area, problem = cache[key]
-        estimate = Q(count, 1 << (m + k)) + Q(1, 1 << (k + 1))
+        estimate = Q(count, 1 << (m + k))
         assert int(row["count"]) == int(row["reference_count"]) == count
-        assert Q(row["integral"]) == area
-        assert Q(row["estimate"]) == estimate
-        assert Q(row["absolute_error"]) == abs(estimate - area)
-        assert Q(row["bound"]) == problem.error_bound
-        assert abs(estimate - area) <= problem.error_bound <= Q(1, 1 << k)
+        assert float(row["reference"]) == float(area)
+        assert float(row["estimate"]) == float(estimate)
+        assert float(row["absolute_error"]) == float(abs(estimate - area))
+        assert float(row["bound"]) == float(problem.error_bound)
+        assert abs(estimate - area) <= problem.error_bound <= Q(3, 1 << (k + 1))
         assert int(row["variables"]) == problem.cnf.nvars
         assert int(row["clauses"]) == len(problem.cnf.clauses)
         assert m == problem.input_bits
-        build, count_time, total = map(float, (row["build_seconds"], row["count_seconds"], row["total_seconds"]))
+        build, count_time, total = map(float, (row["build_seconds"], row["count_seconds"], row["seconds"]))
         assert build >= 0 and count_time >= 0 and total >= build + count_time
         STATS["csv_rows"] += 1
     assert records == Counter({(name, k, repeat): 1 for name in ("ramp", "hinge", "tent") for k in range(4, 17, 2) for repeat in range(1, 6)})

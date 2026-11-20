@@ -1,16 +1,5 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\providecommand\HyperFirstAtBeginDocument{\AtBeginDocument}
-\HyperFirstAtBeginDocument{\ifx\hyper@anchor\@undefined
-\global\let\oldnewlabel\newlabel
-\gdef\newlabel#1#2{\newlabelxx{#1}#2}
-\gdef\newlabelxx#1#2#3#4#5#6{\oldnewlabel{#1}{{#2}{#3}}}
-\AtEndDocument{\ifx\hyper@anchor\@undefined
-\let\newlabel\oldnewlabel
-\fi}
-\fi}
-\global\let\hyper@last\relax 
-\gdef\HyperFirstAtBeginDocument#1{#1}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
 \@writefile{toc}{\contentsline {section}{\tocsection {}{1}{From a dyadic sum to a model count}}{1}{section.1}\protected@file@percent }
@@ -33,18 +22,17 @@
 \citation{Claude2026}
 \newlabel{rem:subexp}{{5}{4}{Total cost for a prescribed error}{theorem.5}{}}
 \newlabel{eq:subexp-cost}{{9}{4}{Total cost for a prescribed error}{equation.3.9}{}}
-\@writefile{toc}{\contentsline {section}{\tocsection {}{4}{Empirical convergence rates on the unit cube}}{5}{section.4}\protected@file@percent }
-\newlabel{sec:rates}{{4}{5}{Empirical convergence rates on the unit cube}{section.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\tocsubsection {}{4.1}{Estimators and measurements}}{5}{subsection.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\tocsubsection {}{4.2}{Networks, budgets and references}}{5}{subsection.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\tocsubsection {}{4.3}{Convergence with the number of samples}}{6}{subsection.4.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Relative RMSE of uniform MC versus sample count. Each marker uses 11 trials. Dashed lines indicate slope $-1/2$ with an arbitrary vertical offset.}}{6}{figure.1}\protected@file@percent }
-\newlabel{fig:sample-rates}{{1}{6}{Relative RMSE of uniform MC versus sample count. Each marker uses 11 trials. Dashed lines indicate slope $-1/2$ with an arbitrary vertical offset}{figure.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\tocsubsection {}{4.4}{Convergence with wall time}}{6}{subsection.4.4}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Log--log slopes of relative RMSE against sample count $N$ and median time $t$. Hidden widths list one entry per layer. A dash denotes a rounding rule outside the sweep.}}{7}{table.1}\protected@file@percent }
-\newlabel{tab:rates}{{1}{7}{Log--log slopes of relative RMSE against sample count $N$ and median time $t$. Hidden widths list one entry per layer. A dash denotes a rounding rule outside the sweep}{table.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Relative RMSE versus median wall time for uniform MC (circles), midpoint SAT (squares) and nearest SAT (diamonds).}}{7}{figure.2}\protected@file@percent }
-\newlabel{fig:time-rates}{{2}{7}{Relative RMSE versus median wall time for uniform MC (circles), midpoint SAT (squares) and nearest SAT (diamonds)}{figure.2}{}}
+\@writefile{toc}{\contentsline {section}{\tocsection {}{4}{High-dimensional numerical experiments}}{5}{section.4}\protected@file@percent }
+\newlabel{sec:rates}{{4}{5}{High-dimensional numerical experiments}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\tocsubsection {}{4.1}{SAT time versus network size at fixed relative accuracy}}{5}{subsection.4.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Fixed relative accuracy in 8D. $H$ is hidden width, $P$ counts all weights and biases, and $n,M$ are CNF variables and clauses. Times are medians of completed trials; censored rows show the deadline. Errors are relative percentages against the exact integral.}}{6}{table.1}\protected@file@percent }
+\newlabel{tab:size}{{1}{6}{Fixed relative accuracy in 8D. $H$ is hidden width, $P$ counts all weights and biases, and $n,M$ are CNF variables and clauses. Times are medians of completed trials; censored rows show the deadline. Errors are relative percentages against the exact integral}{table.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces SAT wall time versus network size at fixed certified relative accuracy (left); measured construction time and normalized theoretical growth guides $G_w,G_P$ (middle); relative error and its certificate (right). Upward triangles mark timeouts. Both construction guides are normalized at the smallest completed size; they are not runtime guarantees.}}{6}{figure.1}\protected@file@percent }
+\newlabel{fig:size}{{1}{6}{SAT wall time versus network size at fixed certified relative accuracy (left); measured construction time and normalized theoretical growth guides $G_w,G_P$ (middle); relative error and its certificate (right). Upward triangles mark timeouts. Both construction guides are normalized at the smallest completed size; they are not runtime guarantees}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\tocsubsection {}{4.2}{SAT versus MC over wall time on 8D and 12D bumps}}{7}{subsection.4.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces High-dimensional bump comparison. Errors are relative RMSE in percent and $N=2^p$ for MC.}}{7}{table.2}\protected@file@percent }
+\newlabel{tab:bumps}{{2}{7}{High-dimensional bump comparison. Errors are relative RMSE in percent and $N=2^p$ for MC}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Relative RMSE versus median wall time for uncorrected SAT and uniform MC. Both axes are logarithmic.}}{7}{figure.2}\protected@file@percent }
 \bibcite{Tseitin1983}{1}
 \bibcite{OpenAI2026}{2}
 \bibcite{Claude2026}{3}
@@ -53,8 +41,5 @@
 \newlabel{tocindent1}{19.46663pt}
 \newlabel{tocindent2}{32.1809pt}
 \newlabel{tocindent3}{0pt}
-\@writefile{toc}{\contentsline {subsection}{\tocsubsection {}{4.5}{Relative error on the tiny bumps}}{8}{subsection.4.5}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Tiny-bump relative RMSE in percent ($100E$) at each sample count or output precision. The MC entries combine 11 trials. The three SAT solves at each precision give the same relative error.}}{8}{table.2}\protected@file@percent }
-\newlabel{tab:bump-relative}{{2}{8}{Tiny-bump relative RMSE in percent ($100E$) at each sample count or output precision. The MC entries combine 11 trials. The three SAT solves at each precision give the same relative error}{table.2}{}}
 \@writefile{toc}{\contentsline {section}{\tocsection {}{}{References}}{8}{section*.1}\protected@file@percent }
 \gdef \@abspage@last{8}

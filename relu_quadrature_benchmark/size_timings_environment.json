@@ -1,0 +1,38 @@
+{
+  "started_utc": "2026-11-20T18:22:44.554908+00:00",
+  "platform": "macOS-14.8.9-arm64-arm-64bit",
+  "python": "3.12.7",
+  "hardware": {
+    "machine_model": "Mac15,12",
+    "chip_type": "Apple M3",
+    "number_processors": "proc 8:4:4",
+    "physical_memory": "24 GB"
+  },
+  "packages": {
+    "pyganak": "2.9.0",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2"
+  },
+  "levels": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "repeats": 3,
+  "timeout_seconds": 60,
+  "relative_tolerance": "1/10",
+  "k": 7,
+  "seed": 20261120,
+  "threads": 1,
+  "solver_seed": 0,
+  "source_sha256": {
+    "benchmark_size.py": "f371fec542c571756697eff31ef3b690d834e77765983bdbcf33dd807c01c4cc",
+    "relu_quadrature.py": "0661ccce17ee160f65e516c71245e90587802acba7a282c1781180a9214288e0"
+  },
+  "completed_utc": "2026-11-20T19:03:37.666858+00:00",
+  "data_sha256": "b25bc36d4f12ca0f26daab794cfb9272acd1ce102e1fadf1e92f4e9dfe3df507"
+}

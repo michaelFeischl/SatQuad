@@ -162,13 +162,13 @@ class Problem:
     dimension: int = 1
 
 
-def build_problem(weights, biases, k, input_bits=None, *, rounding="midpoint"):
+def build_problem(weights, biases, k, input_bits=None, *, rounding="floor"):
     """Compile the threshold on a tensor grid with m bits per input coordinate."""
     k = operator.index(k)
     if k < 1:
         raise ValueError("k must be positive")
-    if rounding not in ("midpoint", "nearest"):
-        raise ValueError("rounding must be 'midpoint' or 'nearest'")
+    if rounding not in ("floor", "nearest"):
+        raise ValueError("rounding must be 'floor' or 'nearest'")
     layers = normalize(weights, biases)
     dimension = len(layers[0][0][0])
     lipschitz = Fraction(1)
@@ -206,13 +206,13 @@ def build_problem(weights, biases, k, input_bits=None, *, rounding="midpoint"):
         denominator *= scale
     # t < floor(2**k * U/D) iff U - (D/2**k)*(t+1) >= 0.
     step = denominator >> k
-    if rounding == "midpoint":
+    if rounding == "floor":
         difference = affine(cnf, [previous[0], threshold], [1, -step], -step)
     else:
         # t < floor(2**k * U/D + 1/2) iff 2*U >= step*(2*t+1).
         difference = affine(cnf, [previous[0], threshold], [2, -2 * step], -step)
     cnf.clauses.append((-difference.bits[-1],))
-    bound = Fraction(grid_constant, 1 << m) + Fraction(1, 1 << (k + 1))
+    bound = Fraction(grid_constant, 1 << m) + Fraction(1, 1 << (k + (rounding == "nearest")))
     return Problem(cnf, m, k, bound, dimension)
 
 
@@ -275,8 +275,12 @@ class Result:
     dimension: int = 1
 
 
-def approximate(weights, biases, k, counter=ganak_counter, input_bits=None, *, rounding="midpoint"):
-    """Integrate with midpoint-corrected floors or zero-preserving nearest rounding."""
+def approximate(weights, biases, k, counter=ganak_counter, input_bits=None, *, rounding="floor"):
+    """Integrate with uncorrected floors (default) or nearest rounding.
+
+    The default grid gives absolute error <= (3/2)*2**(-k). To certify
+    tolerance epsilon, use k >= ceil(log2(3/(2*epsilon))).
+    """
     start = perf_counter()
     problem = build_problem(weights, biases, k, input_bits, rounding=rounding)
     built = perf_counter()
@@ -284,10 +288,9 @@ def approximate(weights, biases, k, counter=ganak_counter, input_bits=None, *, r
     counted = perf_counter()
     m, k = problem.input_bits, problem.output_bits
     grid_size = 1 << (m * problem.dimension)
-    midpoint = int(rounding == "midpoint")
-    if not 0 <= count <= grid_size * ((1 << k) - midpoint):
+    if not 0 <= count <= grid_size * ((1 << k) - (rounding == "floor")):
         raise ValueError("invalid model count for this query")
-    estimate = Fraction(2 * count + midpoint * grid_size, grid_size << (k + 1))
+    estimate = Fraction(count, grid_size << k)
     return Result(estimate, problem.error_bound, count, m, k,
                   problem.cnf.nvars, len(problem.cnf.clauses),
                   built - start, counted - built, perf_counter() - start, problem.dimension)
@@ -298,7 +301,7 @@ def main():
     parser.add_argument("network", type=Path, help="JSON with weights and biases arrays")
     parser.add_argument("-k", type=int, required=True, help="requested output bits")
     parser.add_argument("--input-bits", type=int, help="grid bits per coordinate (at least k)")
-    parser.add_argument("--rounding", choices=("midpoint", "nearest"), default="midpoint")
+    parser.add_argument("--rounding", choices=("floor", "nearest"), default="floor")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--counter", help="external counter command containing {cnf}")
     group.add_argument("--emit-cnf", type=Path, help="write DIMACS and exit without counting")
