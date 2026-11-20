@@ -1,6 +1,6 @@
 """Integrate scalar rational ReLU networks using one unweighted model count.
 
-The network must map [0,1) into [0,1). Each hidden affine map is followed
+The network must map [0,1)^d into [0,1). Each hidden affine map is followed
 by ReLU; the final affine map is the output. Module API: approximate(weights,
 biases, k, counter=...). A counter is a callable taking a CNF and returning an
 integer. Use command_counter(...) to adapt a DIMACS command-line program.
@@ -135,11 +135,15 @@ def normalize(weights, biases):
     if len(weights) == 0 or len(weights) != len(biases):
         raise ValueError("provide one weight matrix and bias vector per layer")
     layers = []
-    n_in = 1
+    n_in = None
     for n, (matrix, vector) in enumerate(zip(weights, biases), 1):
         if not len(matrix) or len(matrix) != len(vector):
             raise ValueError(f"layer {n}: incompatible number of rows and biases")
         rows = [tuple(as_fraction(v) for v in row) for row in matrix]
+        if n_in is None:
+            n_in = len(rows[0])
+            if n_in == 0:
+                raise ValueError("the input dimension must be positive")
         if any(len(row) != n_in for row in rows):
             raise ValueError(f"layer {n}: each weight row must have {n_in} entries")
         layers.append((rows, tuple(as_fraction(v) for v in vector)))
@@ -155,28 +159,35 @@ class Problem:
     input_bits: int
     output_bits: int
     error_bound: Fraction
+    dimension: int = 1
 
 
-def build_problem(weights, biases, k, input_bits=None):
-    """Compile t < floor(2**k F(j/2**m)) to an ordinary unweighted 3-CNF."""
+def build_problem(weights, biases, k, input_bits=None, *, rounding="midpoint"):
+    """Compile the threshold on a tensor grid with m bits per input coordinate."""
     k = operator.index(k)
     if k < 1:
         raise ValueError("k must be positive")
+    if rounding not in ("midpoint", "nearest"):
+        raise ValueError("rounding must be 'midpoint' or 'nearest'")
     layers = normalize(weights, biases)
+    dimension = len(layers[0][0][0])
     lipschitz = Fraction(1)
     pieces = 1
     for i, (rows, _) in enumerate(layers):
         lipschitz *= max(sum(map(abs, row)) for row in rows)
         if i + 1 < len(layers):
             pieces *= len(rows) + 1
-    d = min(lipschitz / 2, Fraction(pieces))
-    # Choose the smallest m >= k for which D*2^-m <= 2^(-k-1).
-    extra = (max(1, math.ceil(2 * d)) - 1).bit_length()
+    # The mean max-norm distance from a cell's lower corner is h*d/(d+1).
+    # Each coordinate slice also has variation <= pieces. Telescoping the
+    # d one-dimensional quadrature errors gives the second bound.
+    grid_constant = min(lipschitz * dimension / (dimension + 1), dimension * pieces)
+    # Choose the smallest m >= k with grid error at most half an output step.
+    extra = (max(1, math.ceil(2 * grid_constant)) - 1).bit_length()
     m = k + extra if input_bits is None else operator.index(input_bits)
     if m < k:
         raise ValueError("input_bits must be at least k")
     cnf = CNF()
-    previous = [cnf.input_word(m)]
+    previous = [cnf.input_word(m) for _ in range(dimension)]
     threshold = cnf.input_word(k)
     denominator = 1 << m
     for i, (rows, offsets) in enumerate(layers):
@@ -195,9 +206,14 @@ def build_problem(weights, biases, k, input_bits=None):
         denominator *= scale
     # t < floor(2**k * U/D) iff U - (D/2**k)*(t+1) >= 0.
     step = denominator >> k
-    difference = affine(cnf, [previous[0], threshold], [1, -step], -step)
+    if rounding == "midpoint":
+        difference = affine(cnf, [previous[0], threshold], [1, -step], -step)
+    else:
+        # t < floor(2**k * U/D + 1/2) iff 2*U >= step*(2*t+1).
+        difference = affine(cnf, [previous[0], threshold], [2, -2 * step], -step)
     cnf.clauses.append((-difference.bits[-1],))
-    return Problem(cnf, m, k, d / (1 << m) + Fraction(1, 1 << (k + 1)))
+    bound = Fraction(grid_constant, 1 << m) + Fraction(1, 1 << (k + 1))
+    return Problem(cnf, m, k, bound, dimension)
 
 
 def ganak_counter(cnf):
@@ -256,29 +272,33 @@ class Result:
     build_seconds: float
     count_seconds: float
     total_seconds: float
+    dimension: int = 1
 
 
-def approximate(weights, biases, k, counter=ganak_counter, input_bits=None):
-    """Return the midpoint-corrected quadrature and its certified absolute error."""
+def approximate(weights, biases, k, counter=ganak_counter, input_bits=None, *, rounding="midpoint"):
+    """Integrate with midpoint-corrected floors or zero-preserving nearest rounding."""
     start = perf_counter()
-    problem = build_problem(weights, biases, k, input_bits)
+    problem = build_problem(weights, biases, k, input_bits, rounding=rounding)
     built = perf_counter()
     count = operator.index(counter(problem.cnf))
     counted = perf_counter()
     m, k = problem.input_bits, problem.output_bits
-    if not 0 <= count <= (1 << m) * ((1 << k) - 1):
+    grid_size = 1 << (m * problem.dimension)
+    midpoint = int(rounding == "midpoint")
+    if not 0 <= count <= grid_size * ((1 << k) - midpoint):
         raise ValueError("invalid model count for this query")
-    estimate = Fraction(count + (1 << (m - 1)), 1 << (m + k))
+    estimate = Fraction(2 * count + midpoint * grid_size, grid_size << (k + 1))
     return Result(estimate, problem.error_bound, count, m, k,
                   problem.cnf.nvars, len(problem.cnf.clauses),
-                  built - start, counted - built, perf_counter() - start)
+                  built - start, counted - built, perf_counter() - start, problem.dimension)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("network", type=Path, help="JSON with weights and biases arrays")
     parser.add_argument("-k", type=int, required=True, help="requested output bits")
-    parser.add_argument("--input-bits", type=int, help="override the certified grid choice")
+    parser.add_argument("--input-bits", type=int, help="grid bits per coordinate (at least k)")
+    parser.add_argument("--rounding", choices=("midpoint", "nearest"), default="midpoint")
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--counter", help="external counter command containing {cnf}")
     group.add_argument("--emit-cnf", type=Path, help="write DIMACS and exit without counting")
@@ -290,14 +310,15 @@ def main():
         data = json.loads(args.network.read_text(), parse_float=Decimal)
         weights, biases = data["weights"], data["biases"]
         if args.emit_cnf:
-            problem = build_problem(weights, biases, args.k, args.input_bits)
+            problem = build_problem(weights, biases, args.k, args.input_bits, rounding=args.rounding)
             problem.cnf.write_dimacs(args.emit_cnf)
-            print(json.dumps({"m": problem.input_bits, "k": problem.output_bits,
+            print(json.dumps({"dimension": problem.dimension,
+                              "m": problem.input_bits, "k": problem.output_bits,
                               "error_bound": str(problem.error_bound)}))
             return
         counter = command_counter(args.counter, args.count_regex, args.timeout,
                                   args.success_codes) if args.counter else ganak_counter
-        answer = approximate(weights, biases, args.k, counter, args.input_bits)
+        answer = approximate(weights, biases, args.k, counter, args.input_bits, rounding=args.rounding)
         print(json.dumps(vars(answer), default=str, indent=2))
     except (OSError, ValueError, TypeError, KeyError, ZeroDivisionError,
             ImportError, RuntimeError, subprocess.TimeoutExpired) as exc:
