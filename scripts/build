@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(dirname -- "$0")/env.sh"
+cd "$AF_ROOT"
+if [[ ! -e "$HOME/.cache/lean-autoformalization/build.lock" ]]; then
+  mkdir -p "$HOME/.cache/lean-autoformalization"
+  touch "$HOME/.cache/lean-autoformalization/build.lock"
+fi
+exec 9<"$HOME/.cache/lean-autoformalization/build.lock"
+flock 9
+if [[ "${1:-}" == "--check" ]]; then
+  shift
+  exec nice -n 5 lake env lean "$@"
+fi
+if [[ "${1:-}" == "--replay" ]]; then
+  shift
+  exec nice -n 5 lake env leanchecker --verbose "$@"
+fi
+exec nice -n 5 lake build "$@"

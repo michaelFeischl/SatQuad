@@ -1,0 +1,312 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\cnt}{\operatorname{MC}}
+\newcommand{\lip}{\operatorname{Lip}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\cost}{T_{\#}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\OO}{\mathcal O}
+\title[Quadrature by model counting]{Quadrature of one-dimensional ReLU networks\\ by model counting}
+\hypersetup{pdftitle={Quadrature of one-dimensional ReLU networks by model counting}}
+\date{}
+\begin{document}
+\maketitle
+
+Let $F=\mathcal R_\Phi\colon[0,1)\to[0,1)$ be the realization of a fully
+connected feedforward ReLU network $\Phi$. Its depth $L$ is the number of
+affine layers. ReLU acts after each hidden affine map, and the scalar
+output layer is affine. We write $w_0=w_L=1$,
+denote the hidden widths by $w_1,\ldots,w_{L-1}$, and put
+$w=\max_{0\leq j\leq L}w_j$. In the first instance, each weight and bias
+has the form $a2^{-f}$, where $a\in\mathbb Z$, $|a|\leq 2^p$, and the
+binary point $f\in\{0,\ldots,p\}$ is common to all parameters. Here $p\geq1$.
+The affine maps and the ReLU $\sigma(t)=\max\{0,t\}$ are evaluated exactly.
+The network extends continuously to $x=1$.
+
+For a CNF formula $\alpha$, let $\cnt(\alpha)$ denote the number of satisfying
+assignments to all its declared variables. We assume access to an exact
+model counter with given cost $\cost(h)$ on binary CNF encodings of length
+at most $h$. The count is returned in binary. We charge explicitly for
+constructing the query and writing the numerical result.
+
+\section{From a dyadic sum to a model count}
+Fix an output precision $k\in\N$ and an input precision $m\geq k$. For
+$0\leq j<2^m$, set
+\begin{equation}\label{eq:grid}
+ x_j=j2^{-m},\qquad
+ Y_j=\lfloor 2^k F(x_j)\rfloor
+     =\sum_{i=1}^k 2^{k-i}y_i(j),\qquad y_i(j)\in\{0,1\}.
+\end{equation}
+Thus $0\leq Y_j<2^k$. To state the error bound, define
+\begin{equation}\label{eq:constants}
+ K_\Phi=\prod_{\ell=1}^L\|A_\ell\|_\infty,\qquad
+ R_\Phi=\prod_{\ell=1}^{L-1}(w_\ell+1),\qquad
+ D_\Phi=\min\{K_\Phi/2,R_\Phi\}.
+\end{equation}
+Here $A_\ell$ is the weight matrix of layer $\ell$, $\|A\|_\infty$ is
+its maximal absolute row sum, and an empty product equals one.
+
+\begin{theorem}[Quadrature by one exact count]\label{thm:quadrature}
+There is a uniformly constructible CNF formula $\beta_{m,k}$ such that
+$\cnt(\beta_{m,k})=\sum_{j=0}^{2^m-1}Y_j$. The approximation
+\begin{equation}\label{eq:quadrature}
+ Q_{m,k}(\Phi)
+   =2^{-(m+k)}\cnt(\beta_{m,k})+2^{-k-1}
+\end{equation}
+satisfies
+\begin{equation}\label{eq:error}
+ \left|Q_{m,k}(\Phi)-\int_0^1 F(x)\,dx\right|
+ \leq D_\Phi\,2^{-m}+2^{-k-1}.
+\end{equation}
+In particular, $m=k$ gives an error at most $(D_\Phi+1/2)2^{-k}$.
+For an absolute error at most $2^{-k}$ uniformly over the weights, it
+suffices to take
+\begin{equation}\label{eq:mchoice}
+ m=k+1+\lceil\log_2 R_\Phi\rceil .
+\end{equation}
+
+Put $B=m+2+L(p+\lceil\log_2(w+1)\rceil)$ and $S=Lw^2pB$.
+For an absolute constant $C$, the formula has at most $CS$ variables
+and clauses, with at most three literals per clause. With
+$H=\lceil CS\log_2(2+S)\rceil$ and $C$ sufficiently large, the total cost,
+including one call to the counter, is
+\begin{equation}\label{eq:cost}
+ \OO(H)+\cost(H).
+\end{equation}
+Here $H$ bounds the binary encoding length. The overhead counts bit
+operations, allowing logarithmic cost for addressing a gate or writing
+a variable index. With the choice \eqref{eq:mchoice}, the size bound simplifies to
+\[
+ S=\OO\!\left(Lw^2p\,[k+L(p+\log_2(w+1))]\right),
+\]
+since $R_\Phi\leq(w+1)^{L-1}$.
+\end{theorem}
+
+\section{Construction and cost of the counting formula}
+\begin{lemma}[Exact evaluation on the grid]\label{lem:circuit}
+The map $(j_1,\ldots,j_m)\mapsto(y_1(j),\ldots,y_k(j))$ from
+\eqref{eq:grid}, where $j=\sum_{s=1}^m2^{m-s}j_s$, has a uniformly
+constructible Boolean circuit with $\OO(S)$ bounded-fan-in gates.
+\end{lemma}
+\begin{proof}
+At layer $\ell$, store every value as a signed integer divided by
+$2^{m+\ell f}$. The input numerator is $j$. If the incoming numerators are
+$u_s$, the weights are $a_s2^{-f}$ and the bias is $b2^{-f}$, the
+preactivation numerator is
+\[
+       \sum_s a_s u_s + b\,2^{m+(\ell-1)f}.
+\]
+ReLU replaces a negative numerator by zero. Induction therefore gives exact
+evaluation with the stated denominators.
+
+Put $M=(w+1)2^{p-f}$. The input magnitude is at most one. If the
+previous magnitudes are bounded by $M^{\ell-1}$, the sum of the absolute
+values of the bias and all weighted inputs is at most
+$2^{p-f}(1+wM^{\ell-1})\leq M^\ell$. This also bounds every partial sum.
+Consequently every signed numerator at layer $\ell$ fits in
+$m+2+\ell(p+\lceil\log_2(w+1)\rceil)\leq B$ bits.
+
+A ripple-carry adder uses a constant number of gates per bit. Multiplication
+by a known signed coefficient $a_s$ uses at most $p+1$ shifted copies of
+the operand and $\OO(pB)$ gates for additions and sign handling. A
+$B$-bit sign test and masking implement ReLU with $\OO(B)$ gates. There
+are at most $Lw^2$ connections and $Lw$ biases. At the output, shifting the
+nonnegative numerator right by $m+Lf-k$ places gives $Y_j$ exactly.
+The desired output bits are wires of this circuit.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:quadrature}, counting identity and cost]
+Adjoin $k$ free bits encoding an integer $0\leq t<2^k$ to the circuit of
+Lemma~\ref{lem:circuit}. A comparison circuit of $\OO(k)$ gates tests
+$t<Y_j$, for instance by propagating the borrow in the subtraction $t-Y_j$.
+Encode each gate by a full Tseytin equivalence~\cite{Tseitin1983} and
+assert the comparison output by a unit clause. For instance,
+$z\leftrightarrow(u\land v)$ contributes
+\[
+ (\neg z\lor u)\ \land\ (\neg z\lor v)\ \land\
+ (z\lor\neg u\lor\neg v).
+\]
+AND and NOT suffice as a gate basis, so the clauses have width at most
+three. Declare all $m+k$ input bits, including any unused bits. If the
+counter infers variables from literal occurrences, add $(v\lor\neg v)$
+for each such unused bit.
+
+For fixed $(j,t)$, the gate equivalences determine every auxiliary bit
+uniquely in topological order. This assignment satisfies the output
+clause precisely when $t<Y_j$. For fixed $j$ there are exactly $Y_j$ such
+integers $t$, including zero choices when $Y_j=0$. Summing over $j$ proves
+the counting identity. In particular,
+\begin{equation}\label{eq:gridavg}
+ 2^{-(m+k)}\cnt(\beta_{m,k})=2^{-m}\sum_{j=0}^{2^m-1}2^{-k}Y_j .
+\end{equation}
+
+Each gate contributes a bounded number of clauses. Since $k\le m\le S$,
+all primary variables and the comparison circuit fit within $\OO(S)$.
+Number the gates in construction order. Emitting each gate and its clauses
+takes $\OO(\log_2(2+S))$ bit operations, including its binary indices.
+The regular adder and multiplier circuits above can be generated in this
+order, by scanning the encoded weights and their bits. This proves the
+construction and size bounds, including reading the network. To implement
+\eqref{eq:mchoice}, successive multiplication by $w_\ell+1$ computes
+$R_\Phi$ in $\OO(L^2\log_2^2(w+1))$ bit operations, within the same bound. Finally,
+\eqref{eq:quadrature} equals
+$(\cnt(\beta_{m,k})+2^{m-1})/2^{m+k}$. Its numerator and denominator
+can be written with $\OO(m+k)$ bits and computed in $\OO(m+k)$ bit
+operations. Adding the cost of the counting call gives \eqref{eq:cost}.
+\end{proof}
+
+\begin{remark}[Counts for the individual output bits]\label{rem:bitwise}
+Asserting $y_i=1$ in the evaluation circuit gives a CNF $\alpha_i$ with
+$\cnt(\alpha_i)=\#\{j:y_i(j)=1\}$, by unique extension of all $m$ declared input bits.
+Thus $Q_{m,k}=2^{-m}\sum_{i=1}^k2^{-i}\cnt(\alpha_i)+2^{-k-1}$.
+Separate queries cost $\OO(kH)+k\cost(H)$, including $\OO(k(m+k))$ bit
+operations for the weighted sum.
+\end{remark}
+
+\clearpage
+\section{Quadrature error}
+\begin{proof}[Proof of Theorem~\ref{thm:quadrature}, error estimate]
+Write $h=2^{-m}$ and $I_j=[x_j,x_j+h]$. The bin centre associated with
+$Y_j$ is $c_j=2^{-k}(Y_j+1/2)$. The definition of the floor gives
+$|c_j-F(x_j)|\leq 2^{-k-1}$. By \eqref{eq:gridavg},
+$Q_{m,k}=h\sum_j c_j$, so replacing the exact grid values by their bin
+centres changes their mean by at most $2^{-k-1}$.
+
+It remains to bound the error of the left endpoint rule. Each affine
+layer is $\|A_\ell\|_\infty$-Lipschitz in the maximum norm, and ReLU
+is $1$-Lipschitz. Hence $\lip(F)\leq K_\Phi$, and
+\begin{equation}\label{eq:lip}
+ \left|\int_0^1 F(x)\,dx-h\sum_j F(x_j)\right|
+ \leq \sum_j\int_{I_j} K_\Phi(x-x_j)\,dx
+ =K_\Phi h/2 .
+\end{equation}
+
+A second bound uses the scalar input and the range of $F$. On an interval
+where the previous layer is affine, each preactivation of the next hidden
+layer is affine and has at most one sign change. Identically zero
+preactivations require no subdivision. Thus a hidden layer of width
+$w_\ell$ divides each current interval into at most $w_\ell+1$ intervals
+on which all its outputs are affine. Starting with $[0,1]$ and composing
+with the final affine output gives at most $R_\Phi$ affine pieces.
+On each piece the variation of $F$ equals its absolute endpoint increment,
+which is at most one. Therefore $\Var_{[0,1]}F\leq R_\Phi$. In particular,
+\[
+ \sum_j\int_{I_j}|F(x)-F(x_j)|\,dx
+ \leq h\sum_j\Var_{I_j}F
+ = h\Var_{[0,1]}F\leq hR_\Phi .
+\]
+Combining this with \eqref{eq:lip} and the bin-centre error gives
+\eqref{eq:error}. For the choice \eqref{eq:mchoice},
+$D_\Phi 2^{-m}\le R_\Phi 2^{-m}\le 2^{-k-1}$, as required.
+\end{proof}
+
+Omitting the correction $2^{-k-1}$ in \eqref{eq:quadrature} gives the
+truncated dyadic sum \eqref{eq:gridavg}. Its error is at most
+$D_\Phi 2^{-m}+2^{-k}$, since each grid value is truncated by less than
+$2^{-k}$. If all grid values belong to $2^{-k}\mathbb Z$, this bound
+improves to $D_\Phi 2^{-m}$.
+
+\begin{remark}[Rational parameters with individual denominators]\label{rem:rational}
+Suppose each weight or bias is given as $a/d$, with $|a|\leq 2^p$ and
+$1\leq d\leq 2^p$. Theorem~\ref{thm:quadrature} and
+Remark~\ref{rem:bitwise} also hold with the conservative size bound
+$S=P(m+Pp)^2$, where $P=Lw^2$. Indeed, let $q_\ell$ be the product of the
+denominators in layer $\ell$ and use the common denominator
+$d_\ell=2^m\prod_{r=1}^\ell q_r$ there. Writing $u_s$ for the previous
+numerators, a preactivation with coefficients $a_s/d_s$ and bias $b/e$
+has numerator
+\[
+ \sum_s (q_\ell a_s/d_s)u_s + d_{\ell-1}(q_\ell b/e),
+ \qquad d_0=2^m .
+\]
+All factors in parentheses are integers. There are at most $2P$ parameters,
+and absolute layer values and partial sums are bounded by
+$[(w+1)2^p]^L$. Hence all intermediate signed integers have
+$B'=\OO(m+Pp)$ bits. Schoolbook multiplication and binary long division
+use $\OO((B')^2)$ bit gates per operation, by at most $\OO(B')$ shifts
+and additions, comparisons or subtractions of $\OO(B')$-bit words.
+This also bounds each operation needed to precompute the denominators
+and coefficients. At the output, integer division of $2^k$ times the
+output numerator by $d_L$ gives the floor in \eqref{eq:grid}. Since
+$k\leq m$, the dividend still has $\OO(B')$ bits. There are $\OO(P)$
+operations in all, which gives the asserted bound.
+\end{remark}
+
+\clearpage
+\begin{remark}[Total cost for a prescribed error]\label{rem:subexp}
+Let $0<\varepsilon\leq 1/2$, take $k=\lceil\log_2(1/\varepsilon)\rceil$,
+and choose $m$ as in \eqref{eq:mchoice}. Then the error in
+\eqref{eq:quadrature} is at most $2^{-k}\leq\varepsilon$. For fixed-point
+parameters, put
+\[
+ s_\varepsilon=Lw^2p\bigl[k+L(p+\lceil\log_2(w+1)\rceil)\bigr].
+\]
+Using the recent deterministic exact counting algorithms for $3$-CNF,
+the total cost to attain this error satisfies
+\begin{equation}\label{eq:subexp-cost}
+ T(\varepsilon;L,w,p)
+ \leq 2^{\OO\!\left(s_\varepsilon/\sqrt{\log_2(2+s_\varepsilon)}\right)}.
+\end{equation}
+Indeed, let $n$ and $M$ denote the numbers of declared variables and
+clauses of $\beta_{m,k}$. Each gate introduces one variable and at most
+three clauses. There is one output clause and at most one tautology per
+unused input bit. Hence $M\leq 3n+1$ and $n=\OO(s_\varepsilon)$.
+The bounded-density case of \cite[Theorem~1.1]{OpenAI2026} counts such a
+formula in $(n+M)^{\OO(1)}2^{\OO(n/\sqrt{\log_2(2+n)})}$ bit operations.
+The clause bound of \cite[Theorem~1]{Claude2026} gives the same estimate
+here. Substitution in \eqref{eq:cost} proves \eqref{eq:subexp-cost},
+since the polynomial factor and the $\OO(s_\varepsilon\log_2(2+s_\varepsilon))$
+work for construction and output are absorbed by its right-hand side.
+
+For fixed $L,w,p$ we have $s_\varepsilon=\OO_{L,w,p}(k)$. Thus, as
+$\varepsilon\downarrow0$, the total cost grows more slowly than every
+positive power of $1/\varepsilon$. More precisely,
+\[
+ T(\varepsilon;L,w,p)
+ \leq (1/\varepsilon)^{\OO_{L,w,p}(1/\sqrt{\log_2\log_2(1/\varepsilon)})}.
+\]
+Equivalently, given a sufficiently large work budget $N$, the algorithm
+attains error at most $N^{-c\sqrt{\log_2\log_2 N}}$ for some
+$c=c(L,w,p)>0$. To see this, take
+$k=\lfloor a\log_2 N\sqrt{\log_2\log_2 N}\rfloor$ with $a>0$ sufficiently
+small. Then $\log_2 k\sim\log_2\log_2 N$, and \eqref{eq:subexp-cost}
+gives total cost at most $N$. If $L,w,p$ vary with the tolerance,
+\eqref{eq:subexp-cost} retains their contribution to the exponent.
+
+The same fixed-$L,w,p$ rate holds for the rational parameters of
+Remark~\ref{rem:rational}. Indeed, $d_\ell=2^m D_\ell$ there, where the
+integers $D_\ell$ and the scaled weight coefficients have bit lengths
+bounded in terms of $L,w,p$. Each affine numerator therefore needs only
+$\OO_{L,w,p}(m)$ gates for constant multiplications and additions. For the
+final numerator $u\geq0$, compute $Y_j$ by shifting $u$ right by $m-k$
+bits and dividing the result by $D_L$, with integer quotient. Binary
+long division uses $\OO_{L,w,p}(m)$ gates because each partial remainder
+is smaller than $D_L$. Thus the counting formula again has
+$\OO_{L,w,p}(k)$ variables and clauses.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{Tseitin1983}
+G.~S. Tseitin, \emph{On the complexity of derivation in propositional
+calculus}, Automation of Reasoning, vol.~2, Springer, 1983, pp.~466--483.
+\href{https://doi.org/10.1007/978-3-642-81955-1_28}{doi:10.1007/978-3-642-81955-1\_28}.
+\bibitem{OpenAI2026}
+OpenAI, \emph{The Exponential Time Hypothesis is False},
+preprint, revised 25 October 2026.
+\href{https://github.com/openai/math/tree/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026}{Manuscript and source}.
+\bibitem{Claude2026}
+Claude (Anthropic), \emph{A $2^{o(n)}$ Time Algorithm for 3-SAT},
+preprint, 27 October 2026.
+\href{https://hexagonmath.org/2610.00577}{Hexagon 2610.00577}.
+\end{thebibliography}
+\end{document}

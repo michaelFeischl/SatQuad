@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "$(dirname -- "$0")/env.sh"
+cd "$AF_ROOT"
+"$AF_ROOT/scripts/build"
+mkdir -p .scratch
+probe="$(mktemp "$AF_ROOT/.scratch/relu-axioms.XXXXXX.lean")"
+trap 'rm -f -- "$probe"' EXIT
+printf '%s\n' \
+  'import Autoformalization' \
+  '#print axioms Autoformalization.ReLUQuadrature.exact_grid_circuit' \
+  '#print axioms Autoformalization.ReLUQuadrature.quadrature_by_one_count' > "$probe"
+result="$("$AF_ROOT/scripts/build" --check "$probe")"
+printf '%s\n' "$result"
+for theorem in exact_grid_circuit quadrature_by_one_count; do
+  expected="'Autoformalization.ReLUQuadrature.${theorem}' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  if ! grep -Fqx "$expected" <<< "$result"; then
+    printf 'Unexpected axiom closure for %s\n' "$theorem" >&2
+    exit 1
+  fi
+done
+printf 'VERIFIED: quadrature library and both theorem axiom closures.\n'
