@@ -18,7 +18,7 @@ from fractions import Fraction as Q
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "sources/relu_quadrature_benchmark"
+SOURCE = ROOT / "relu_quadrature_benchmark"
 sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location("relu_quadrature_under_test", SOURCE / "relu_quadrature.py")
 rq = importlib.util.module_from_spec(spec)

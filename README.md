@@ -1,13 +1,13 @@
 # ReLU quadrature by model counting
 
 Lean 4 formalization of Theorem 1 (`thm:quadrature`) and Lemma 2 (`lem:circuit`)
-from the [quadrature manuscript](sources/relu_quadrature_benchmark/relu_quadrature.tex).
-The paper's [Python implementation and examples](sources/relu_quadrature_benchmark/)
+from the [quadrature manuscript](relu_quadrature_benchmark/relu_quadrature.tex).
+The paper's [Python implementation and examples](relu_quadrature_benchmark/)
 are included. This repository contains only the quadrature project.
 
 The two main results are
-[`quadrature_by_one_count`](Autoformalization/ReLUQuadrature/Frozen/Quadrature.lean)
-and [`exact_grid_circuit`](Autoformalization/ReLUQuadrature/Frozen/ExactCircuit.lean).
+[`quadrature_by_one_count`](ReLUQuadrature/Frozen/Quadrature.lean)
+and [`exact_grid_circuit`](ReLUQuadrature/Frozen/ExactCircuit.lean).
 They include the source's uniform construction and runtime claims. The exact
 counting oracle and its cost bounds remain explicit assumptions, as in the
 paper. All Lean proof files compile without `sorry` or custom axioms; the two
@@ -32,7 +32,7 @@ The native `pyganak` counter was unavailable in the development environment;
 these checks are not a universal formal proof of Python execution.
 
 ```lean
-import Autoformalization
+import ReLUQuadrature
 #check Autoformalization.ReLUQuadrature.quadrature_by_one_count
 #check Autoformalization.ReLUQuadrature.exact_grid_circuit
 ```

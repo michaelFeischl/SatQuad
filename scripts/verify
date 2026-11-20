@@ -7,7 +7,7 @@ mkdir -p .scratch
 probe="$(mktemp "$AF_ROOT/.scratch/relu-axioms.XXXXXX.lean")"
 trap 'rm -f -- "$probe"' EXIT
 printf '%s\n' \
-  'import Autoformalization' \
+  'import ReLUQuadrature' \
   '#print axioms Autoformalization.ReLUQuadrature.exact_grid_circuit' \
   '#print axioms Autoformalization.ReLUQuadrature.quadrature_by_one_count' > "$probe"
 result="$("$AF_ROOT/scripts/build" --check "$probe")"
