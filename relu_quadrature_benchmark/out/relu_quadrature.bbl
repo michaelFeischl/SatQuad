@@ -1,0 +1,455 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.2 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{nty/global//global/global}
+    \entry{BungartzGriebel2004}{article}{}
+      \name{author}{2}{}{%
+        {{hash=26eafa3a34098b617e2a5381e1d2e42c}{%
+           family={Bungartz},
+           familyi={B\bibinitperiod},
+           given={Hans-Joachim},
+           giveni={H\bibinithyphendelim J\bibinitperiod}}}%
+        {{hash=6896a9c32e9b9dfde90b5c5e30d80881}{%
+           family={Griebel},
+           familyi={G\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{d0a1f27c785b7d61140590690ac47017}
+      \strng{fullhash}{d0a1f27c785b7d61140590690ac47017}
+      \strng{bibnamehash}{d0a1f27c785b7d61140590690ac47017}
+      \strng{authorbibnamehash}{d0a1f27c785b7d61140590690ac47017}
+      \strng{authornamehash}{d0a1f27c785b7d61140590690ac47017}
+      \strng{authorfullhash}{d0a1f27c785b7d61140590690ac47017}
+      \field{sortinit}{B}
+      \field{sortinithash}{d7095fff47cda75ca2589920aae98399}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Acta Numerica}
+      \field{title}{Sparse grids}
+      \field{volume}{13}
+      \field{year}{2004}
+      \field{pages}{147\bibrangedash 269}
+      \range{pages}{123}
+      \verb{doi}
+      \verb 10.1017/S0962492904000182
+      \endverb
+    \endentry
+    \entry{chen2021qmc}{article}{}
+      \name{author}{4}{}{%
+        {{hash=1d6541fa912cde87db70ad0c5cc62a6b}{%
+           family={Chen},
+           familyi={C\bibinitperiod},
+           given={Jingrun},
+           giveni={J\bibinitperiod}}}%
+        {{hash=3943dbdcbcb6d6cc1861ad4c6102bea5}{%
+           family={Du},
+           familyi={D\bibinitperiod},
+           given={Rui},
+           giveni={R\bibinitperiod}}}%
+        {{hash=04dff914d20a746554b706678e58e323}{%
+           family={Li},
+           familyi={L\bibinitperiod},
+           given={Panchi},
+           giveni={P\bibinitperiod}}}%
+        {{hash=9393cbf94e5fa5f93b8c9837c0929a0d}{%
+           family={Lyu},
+           familyi={L\bibinitperiod},
+           given={Liyao},
+           giveni={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{5f4fb5e926ba541ef751e76b3883abbd}
+      \strng{fullhash}{3f5161201ef5744c0f936bd1da11f186}
+      \strng{bibnamehash}{3f5161201ef5744c0f936bd1da11f186}
+      \strng{authorbibnamehash}{3f5161201ef5744c0f936bd1da11f186}
+      \strng{authornamehash}{5f4fb5e926ba541ef751e76b3883abbd}
+      \strng{authorfullhash}{3f5161201ef5744c0f936bd1da11f186}
+      \field{sortinit}{C}
+      \field{sortinithash}{4d103a86280481745c9c897c925753c0}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Numerical Mathematics: Theory, Methods and Applications}
+      \field{number}{2}
+      \field{title}{Quasi-{M}onte {C}arlo Sampling for Solving Partial Differential Equations by Deep Neural Networks}
+      \field{volume}{14}
+      \field{year}{2021}
+      \field{pages}{377\bibrangedash 404}
+      \range{pages}{28}
+      \verb{doi}
+      \verb 10.4208/nmtma.OA-2020-0062
+      \endverb
+    \endentry
+    \entry{quadrature}{book}{}
+      \name{author}{2}{}{%
+        {{hash=3822d41b82a697fdb23f8b8d3f76a357}{%
+           family={Davis},
+           familyi={D\bibinitperiod},
+           given={Philip\bibnamedelima J.},
+           giveni={P\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=d865ce1545a95eae6e945a4fd03d6d8e}{%
+           family={Rabinowitz},
+           familyi={R\bibinitperiod},
+           given={Philip},
+           giveni={P\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Dover Publications, Inc., Mineola, NY}%
+      }
+      \strng{namehash}{fdd80a57ebdf4af8451822de01d9840c}
+      \strng{fullhash}{fdd80a57ebdf4af8451822de01d9840c}
+      \strng{bibnamehash}{fdd80a57ebdf4af8451822de01d9840c}
+      \strng{authorbibnamehash}{fdd80a57ebdf4af8451822de01d9840c}
+      \strng{authornamehash}{fdd80a57ebdf4af8451822de01d9840c}
+      \strng{authorfullhash}{fdd80a57ebdf4af8451822de01d9840c}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{isbn}{978-0-486-45339-2}
+      \field{note}{Corrected reprint of the second (1984) edition}
+      \field{title}{Methods of numerical integration}
+      \field{year}{2007}
+      \field{pages}{xii+612}
+      \range{pages}{-1}
+    \endentry
+    \entry{qmc}{article}{}
+      \name{author}{3}{}{%
+        {{hash=66ec5cc4ceafccd23601aa764cc9b019}{%
+           family={Dick},
+           familyi={D\bibinitperiod},
+           given={Josef},
+           giveni={J\bibinitperiod}}}%
+        {{hash=b8b1a001266dd9ce8059650f314afa08}{%
+           family={Kuo},
+           familyi={K\bibinitperiod},
+           given={Frances\bibnamedelima Y.},
+           giveni={F\bibinitperiod\bibinitdelim Y\bibinitperiod}}}%
+        {{hash=3ac2f35071478788fd7424158ae8933b}{%
+           family={Sloan},
+           familyi={S\bibinitperiod},
+           given={Ian\bibnamedelima H.},
+           giveni={I\bibinitperiod\bibinitdelim H\bibinitperiod}}}%
+      }
+      \strng{namehash}{123e6abba30b3985bb3ce2192aa26c41}
+      \strng{fullhash}{123e6abba30b3985bb3ce2192aa26c41}
+      \strng{bibnamehash}{123e6abba30b3985bb3ce2192aa26c41}
+      \strng{authorbibnamehash}{123e6abba30b3985bb3ce2192aa26c41}
+      \strng{authornamehash}{123e6abba30b3985bb3ce2192aa26c41}
+      \strng{authorfullhash}{123e6abba30b3985bb3ce2192aa26c41}
+      \field{sortinit}{D}
+      \field{sortinithash}{6f385f66841fb5e82009dc833c761848}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{journaltitle}{Acta Numerica}
+      \field{title}{High-dimensional integration: The quasi-Monte Carlo way}
+      \field{volume}{22}
+      \field{year}{2013}
+      \field{pages}{133\bibrangedash 288}
+      \range{pages}{156}
+      \verb{doi}
+      \verb 10.1017/S0962492913000044
+      \endverb
+    \endentry
+    \entry{certquad}{misc}{}
+      \name{author}{3}{}{%
+        {{hash=1c45ef2724987003196c7eb84c727810}{%
+           family={Gründler},
+           familyi={G\bibinitperiod},
+           given={Johannes},
+           giveni={J\bibinitperiod}}}%
+        {{hash=f549190d0ae9980bac79889ad6353eb4}{%
+           family={Maibaum},
+           familyi={M\bibinitperiod},
+           given={Moritz},
+           giveni={M\bibinitperiod}}}%
+        {{hash=e07aa1cade492d029d251324051d9e6d}{%
+           family={Petersen},
+           familyi={P\bibinitperiod},
+           given={Philipp},
+           giveni={P\bibinitperiod}}}%
+      }
+      \strng{namehash}{4aff6547819ccc842fe628efdf653f9f}
+      \strng{fullhash}{4aff6547819ccc842fe628efdf653f9f}
+      \strng{bibnamehash}{4aff6547819ccc842fe628efdf653f9f}
+      \strng{authorbibnamehash}{4aff6547819ccc842fe628efdf653f9f}
+      \strng{authornamehash}{4aff6547819ccc842fe628efdf653f9f}
+      \strng{authorfullhash}{4aff6547819ccc842fe628efdf653f9f}
+      \field{sortinit}{G}
+      \field{sortinithash}{32d67eca0634bf53703493fb1090a2e8}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{math.NA}
+      \field{eprinttype}{arXiv}
+      \field{title}{Certified and accurate computation of function space norms of deep neural networks}
+      \field{year}{2026}
+      \verb{eprint}
+      \verb 2603.06431
+      \endverb
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2603.06431
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2603.06431
+      \endverb
+    \endentry
+    \entry{Huster2018Lipschitz}{misc}{}
+      \name{author}{3}{}{%
+        {{hash=688c4e08da206a78bdae0f2c8b6b161e}{%
+           family={Huster},
+           familyi={H\bibinitperiod},
+           given={Todd},
+           giveni={T\bibinitperiod}}}%
+        {{hash=06a39016766af7083144882cb5d894d6}{%
+           family={Chiang},
+           familyi={C\bibinitperiod},
+           given={Cho-Yu\bibnamedelima Jason},
+           giveni={C\bibinithyphendelim Y\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=f660b318c7f144eb627d5db99dee23fd}{%
+           family={Chadha},
+           familyi={C\bibinitperiod},
+           given={Ritu},
+           giveni={R\bibinitperiod}}}%
+      }
+      \strng{namehash}{5fba59b9fc5d7d118c003ce927516e03}
+      \strng{fullhash}{5fba59b9fc5d7d118c003ce927516e03}
+      \strng{bibnamehash}{5fba59b9fc5d7d118c003ce927516e03}
+      \strng{authorbibnamehash}{5fba59b9fc5d7d118c003ce927516e03}
+      \strng{authornamehash}{5fba59b9fc5d7d118c003ce927516e03}
+      \strng{authorfullhash}{5fba59b9fc5d7d118c003ce927516e03}
+      \field{sortinit}{H}
+      \field{sortinithash}{23a3aa7c24e56cfa16945d55545109b5}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{day}{25}
+      \field{eprintclass}{cs.LG}
+      \field{eprinttype}{arxiv}
+      \field{month}{7}
+      \field{title}{Limitations of the {Lipschitz} constant as a defense against adversarial examples}
+      \field{year}{2018}
+      \field{dateera}{ce}
+      \verb{eprint}
+      \verb 1807.09705
+      \endverb
+      \keyw{countingrevision}
+    \endentry
+    \entry{liu2024neuralnetworksintegrable}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=849ba0ace8e14e82952b93a068a9282d}{%
+           family={Liu},
+           familyi={L\bibinitperiod},
+           given={Yucong},
+           giveni={Y\bibinitperiod}}}%
+      }
+      \strng{namehash}{849ba0ace8e14e82952b93a068a9282d}
+      \strng{fullhash}{849ba0ace8e14e82952b93a068a9282d}
+      \strng{bibnamehash}{849ba0ace8e14e82952b93a068a9282d}
+      \strng{authorbibnamehash}{849ba0ace8e14e82952b93a068a9282d}
+      \strng{authornamehash}{849ba0ace8e14e82952b93a068a9282d}
+      \strng{authorfullhash}{849ba0ace8e14e82952b93a068a9282d}
+      \field{sortinit}{L}
+      \field{sortinithash}{7c47d417cecb1f4bd38d1825c427a61a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{eprintclass}{math.NA}
+      \field{eprinttype}{arXiv}
+      \field{title}{Neural Networks are Integrable}
+      \field{year}{2024}
+      \verb{eprint}
+      \verb 2310.14394
+      \endverb
+      \verb{urlraw}
+      \verb https://arxiv.org/abs/2310.14394
+      \endverb
+      \verb{url}
+      \verb https://arxiv.org/abs/2310.14394
+      \endverb
+    \endentry
+    \entry{OpenAI2026ETH}{misc}{}
+      \name{author}{1}{}{%
+        {{hash=0523b13262b12c215d8009938f5c14f1}{%
+           family={{OpenAI}},
+           familyi={O\bibinitperiod}}}%
+      }
+      \strng{namehash}{0523b13262b12c215d8009938f5c14f1}
+      \strng{fullhash}{0523b13262b12c215d8009938f5c14f1}
+      \strng{bibnamehash}{0523b13262b12c215d8009938f5c14f1}
+      \strng{authorbibnamehash}{0523b13262b12c215d8009938f5c14f1}
+      \strng{authornamehash}{0523b13262b12c215d8009938f5c14f1}
+      \strng{authorfullhash}{0523b13262b12c215d8009938f5c14f1}
+      \field{sortinit}{O}
+      \field{sortinithash}{2cd7140a07aea5341f9e2771efe90aae}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{day}{25}
+      \field{month}{10}
+      \field{note}{OpenAI Math Release preprint. First dated 17 October 2026; revised 25 October 2026}
+      \field{title}{The Exponential Time Hypothesis is False}
+      \field{year}{2026}
+      \field{dateera}{ce}
+      \verb{urlraw}
+      \verb https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf
+      \endverb
+      \verb{url}
+      \verb https://github.com/openai/math/blob/main/preprints/The-Exponential-Time-Hypothesis-is-False-October-25-2026/paper.pdf
+      \endverb
+      \keyw{countingrevision}
+    \endentry
+    \entry{RIVERA2022114710}{article}{}
+      \name{author}{4}{}{%
+        {{hash=e972371a0215e812f804784b72008586}{%
+           family={Rivera},
+           familyi={R\bibinitperiod},
+           given={Jon\bibnamedelima A.},
+           giveni={J\bibinitperiod\bibinitdelim A\bibinitperiod}}}%
+        {{hash=24ee18bdfff32d4aa8272a4bf32cb06b}{%
+           family={Taylor},
+           familyi={T\bibinitperiod},
+           given={Jamie\bibnamedelima M.},
+           giveni={J\bibinitperiod\bibinitdelim M\bibinitperiod}}}%
+        {{hash=2ef86034cfc30008c1b277ed0311b9b8}{%
+           family={Omella},
+           familyi={O\bibinitperiod},
+           given={Ángel\bibnamedelima J.},
+           giveni={Á\bibinitperiod\bibinitdelim J\bibinitperiod}}}%
+        {{hash=4bf84edccb1ea2c7b8f7405dd7be2bbd}{%
+           family={Pardo},
+           familyi={P\bibinitperiod},
+           given={David},
+           giveni={D\bibinitperiod}}}%
+      }
+      \strng{namehash}{edd93c35aac8dd7e9da17fd595d9f5fc}
+      \strng{fullhash}{e84e24471291c32145ea169d4a9b31d0}
+      \strng{bibnamehash}{e84e24471291c32145ea169d4a9b31d0}
+      \strng{authorbibnamehash}{e84e24471291c32145ea169d4a9b31d0}
+      \strng{authornamehash}{edd93c35aac8dd7e9da17fd595d9f5fc}
+      \strng{authorfullhash}{e84e24471291c32145ea169d4a9b31d0}
+      \field{sortinit}{R}
+      \field{sortinithash}{5e1c39a9d46ffb6bebd8f801023a9486}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{Neural Networks have been widely used to solve Partial Differential Equations. These methods require to approximate definite integrals using quadrature rules. Here, we illustrate via 1D numerical examples the quadrature problems that may arise in these applications and propose several alternatives to overcome them, namely: Monte Carlo methods, adaptive integration, polynomial approximations of the Neural Network output, and the inclusion of regularization terms in the loss. We also discuss the advantages and limitations of each proposed numerical integration scheme. We advocate the use of Monte Carlo methods for high dimensions (above 3 or 4), and adaptive integration or polynomial approximations for low dimensions (3 or below). The use of regularization terms is a mathematically elegant alternative that is valid for any spatial dimension; however, it requires certain regularity assumptions on the solution and complex mathematical analysis when dealing with sophisticated Neural Networks.}
+      \field{issn}{0045-7825}
+      \field{journaltitle}{Computer Methods in Applied Mechanics and Engineering}
+      \field{title}{On quadrature rules for solving Partial Differential Equations using Neural Networks}
+      \field{volume}{393}
+      \field{year}{2022}
+      \field{pages}{114710}
+      \range{pages}{1}
+      \verb{doi}
+      \verb https://doi.org/10.1016/j.cma.2022.114710
+      \endverb
+      \verb{urlraw}
+      \verb https://www.sciencedirect.com/science/article/pii/S0045782522000810
+      \endverb
+      \verb{url}
+      \verb https://www.sciencedirect.com/science/article/pii/S0045782522000810
+      \endverb
+      \keyw{Deep learning,Neural Networks,Ritz method,Least-Squares method,Quadrature rules}
+    \endentry
+    \entry{sipser13}{book}{}
+      \name{author}{1}{}{%
+        {{hash=13b9c16a9de2bb891eb8aa2a768eb2a8}{%
+           family={Sipser},
+           familyi={S\bibinitperiod},
+           given={Michael},
+           giveni={M\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Boston, MA}%
+      }
+      \list{publisher}{1}{%
+        {Course Technology}%
+      }
+      \strng{namehash}{13b9c16a9de2bb891eb8aa2a768eb2a8}
+      \strng{fullhash}{13b9c16a9de2bb891eb8aa2a768eb2a8}
+      \strng{bibnamehash}{13b9c16a9de2bb891eb8aa2a768eb2a8}
+      \strng{authorbibnamehash}{13b9c16a9de2bb891eb8aa2a768eb2a8}
+      \strng{authornamehash}{13b9c16a9de2bb891eb8aa2a768eb2a8}
+      \strng{authorfullhash}{13b9c16a9de2bb891eb8aa2a768eb2a8}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{Third}
+      \field{isbn}{113318779X}
+      \field{title}{Introduction to the Theory of Computation}
+      \field{year}{2013}
+      \keyw{automata complexity computation hamiltonian np-hardness sipser textbook}
+    \endentry
+    \entry{Tseitin1983}{inbook}{}
+      \name{author}{1}{}{%
+        {{hash=494c3bce0d760426ad5927dbb3970424}{%
+           family={Tseitin},
+           familyi={T\bibinitperiod},
+           given={G.\bibnamedelimi S.},
+           giveni={G\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+      }
+      \name{editor}{2}{}{%
+        {{hash=aaf85d2976ac5737cbf1cfad798ee2bd}{%
+           family={Siekmann},
+           familyi={S\bibinitperiod},
+           given={Jörg\bibnamedelima H.},
+           giveni={J\bibinitperiod\bibinitdelim H\bibinitperiod}}}%
+        {{hash=d5d6b6477dbdf21cbd2230c61adc134f}{%
+           family={Wrightson},
+           familyi={W\bibinitperiod},
+           given={Graham},
+           giveni={G\bibinitperiod}}}%
+      }
+      \list{location}{1}{%
+        {Berlin, Heidelberg}%
+      }
+      \list{publisher}{1}{%
+        {Springer Berlin Heidelberg}%
+      }
+      \strng{namehash}{494c3bce0d760426ad5927dbb3970424}
+      \strng{fullhash}{494c3bce0d760426ad5927dbb3970424}
+      \strng{bibnamehash}{494c3bce0d760426ad5927dbb3970424}
+      \strng{authorbibnamehash}{494c3bce0d760426ad5927dbb3970424}
+      \strng{authornamehash}{494c3bce0d760426ad5927dbb3970424}
+      \strng{authorfullhash}{494c3bce0d760426ad5927dbb3970424}
+      \strng{editorbibnamehash}{f35fab0a571e6ce6a954d4d7b577c6fc}
+      \strng{editornamehash}{f35fab0a571e6ce6a954d4d7b577c6fc}
+      \strng{editorfullhash}{f35fab0a571e6ce6a954d4d7b577c6fc}
+      \field{sortinit}{T}
+      \field{sortinithash}{9af77f0292593c26bde9a56e688eaee9}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{abstract}{The question of the minimum complexity of derivation of a given formula in classical propositional calculus is considered in this article and it is proved that estimates of complexity may vary considerably among the various forms of propositional calculus. The forms of propositional calculus used in the present article are somewhat unusual, {\textdagger} but the results obtained for them can, in principle, be extended to the usual forms of propositional calculus.}
+      \field{booktitle}{Automation of Reasoning: 2: Classical Papers on Computational Logic 1967--1970}
+      \field{isbn}{978-3-642-81955-1}
+      \field{title}{On the Complexity of Derivation in Propositional Calculus}
+      \field{year}{1983}
+      \field{pages}{466\bibrangedash 483}
+      \range{pages}{18}
+      \verb{doi}
+      \verb 10.1007/978-3-642-81955-1_28
+      \endverb
+      \verb{urlraw}
+      \verb https://doi.org/10.1007/978-3-642-81955-1_28
+      \endverb
+      \verb{url}
+      \verb https://doi.org/10.1007/978-3-642-81955-1_28
+      \endverb
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

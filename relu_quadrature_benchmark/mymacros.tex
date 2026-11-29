@@ -1,0 +1,153 @@
+\def\A{\mathbb A}
+\def\AA{\mathcal{ A}}
+\def\H{\widetilde{H}}
+\def\P{{\mathbb P}}
+\def\R{{\mathbb R}}
+\def\E{{\mathbb E}}
+\def\N{{\mathbb N}}
+\def\Z{{\mathbb Z}}
+\def\I{{\mathbb I}}
+
+\def\EE{{\mathcal E}}
+\def\BB{{\mathcal B}}
+\def\CC{{\mathcal C}}
+\def\HH{{\mathcal H}}
+\def\MM{{\mathcal M}}
+\def\NN{{\mathcal N}}
+\def\FF{{\mathcal F}}
+\def\OO{{\mathcal O}}
+\def\PP{{\mathcal P}}
+\def\QQ{{\mathcal Q}}
+\def\II{{\mathcal I}}
+\def\RR{{\mathcal R}}
+\def\KK{{\mathcal K}}
+\def\LL{{\mathcal L}}
+\def\TT{{\mathcal T}}
+\def\JJ{{\mathcal J}}
+\def\UU{\mathcal U}
+\def\VV{{\mathcal V}}
+\def\XX{{\mathcal X}}
+\def\YY{{\mathcal Y}}
+\def\ZZ{{\mathcal Z}}
+
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cS}{\mathcal{S}}
+\newcommand{\cO}{\mathcal{O}}
+
+
+\def\tend{{t_{\rm end}}}
+\def\uint{u^{{\rm int}}}
+\def\vint{v^{{\rm int}}}
+
+\def\bf{{\boldsymbol{f}}}
+\def\bu{{\boldsymbol{u}}}
+\def\bc{{\boldsymbol{c}}}
+\def\be{{\boldsymbol{e}}}
+\def\bv{{\boldsymbol{v}}}
+\def\bx{{\boldsymbol{x}}}
+\def\by{{\boldsymbol{y}}}
+\def\bw{{\boldsymbol{w}}}
+\def\ba{{\boldsymbol{a}}}
+\def\bb{{\boldsymbol{b}}}
+\def\br{{\boldsymbol{r}}}
+\def\bA{{\boldsymbol{A}}}
+\def\bL{{\boldsymbol{L}}}
+\def\bU{{\boldsymbol{U}}}
+\def\bW{{\boldsymbol{W}}}
+\def\bb{{\boldsymbol{b}}}
+\def\bD{{\boldsymbol{D}}}
+\def\btheta{{\boldsymbol{\theta}}}
+\def\diam{{\rm diam}}
+\def\edual#1#2{\langle\hspace*{-1mm}\langle#1\,,\,#2\rangle\hspace*{-1mm}\rangle}
+%\def\edual#1#2{b(#1\,,\,#2)}
+\def\bform#1#2{b(#1\,,\,#2)}
+\def\Bform#1#2#3{B_{#3}(#1\,,\,#2)}
+\def\norm#1#2{\|#1\|_{#2}}
+\def\seminorm#1#2{\vert #1\vert_{#2}}
+%\def\enorm#1{|\hspace*{-.5mm}|\hspace*{-.5mm}|#1|\hspace*{-.5mm}|\hspace*{-.5mm}|}
+\def\set#1#2{\big\{#1\,:\,#2\big\}}
+\def\Crel{C_{\rm rel}}
+\def\Ceff{C_{\rm eff}}
+\def\Csat{C_{\rm sat}}
+\def\Capx{C_{\rm apx}}
+\def\Cinv{C_{\rm inv}}
+\def\eps{\varepsilon}
+%\def\dual#1#2{\langle#1\,,\,#2\rangle}
+\def\bisec#1{\text{bisec}_{#1}}
+\def\u{\mathbf{u}}
+\def\U{\mathbf{U}}
+\def\v{\mathbf{v}}
+\def\V{\mathbf{V}}
+
+\def\slp{\mathfrak{V}} % simple-layer potential
+\def\dlp{\mathfrak{K}} % double-layer potential
+\def\hyp{\mathfrak{W}} % hypersingular integral operator
+\def\dtn{\mathfrak{S}} % Dirichlet-to-Neumann map
+\def\mon{\mathfrak{A}} % monotonte operator
+
+\def\mfrac#1#2{\mbox{$\frac{#1}{#2}$}}
+\newcommand{\normHmeh}[3][]{#1\|#2#1\|_{H^{-1/2}(#3)}}
+\newcommand{\normLtwo}[3][]{#1\|#2#1\|_{L^2(#3)}}
+\newcommand{\normHeh}[3][]{#1\|#2#1\|_{H^{1/2}(#3)}}
+\newcommand{\enorm}[2][]{#1|\hspace*{-.5mm}#1|\hspace*{-.5mm}#1|#2#1|\hspace*{-.5mm}#1|\hspace*{-.5mm}#1|}
+\def\ds{{\mfrac{\partial}{\partial s}}}
+\def\normHe#1#2{\|#1\|_{H^1(#2)}}
+\def\normL2#1#2{\|#1\|_{L^2(#2)}}
+\def\normHme#1#2{\|#1\|_{\widetilde{H}^{-1}(#2)}}
+\newcommand{\dual}[3][]{#1\langle#2\,,\,#3#1\rangle}
+
+\def\Doerfler{D\"orfler}
+\def\Verfuerth{Verf\"urth}
+
+\def\REF{{\bf(...ref...)}~}
+\def\CITE{{\bf[...cite...]}~}
+
+
+
+\def\osc{{\rm osc}}
+\def\err{{\rm err}}
+\def\hot{{\rm hot}}
+
+\def\dist{{\rm dist}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{definition}[theorem]{Definition}
+\newenvironment{remark}[1][]{%
+    \medskip
+    \noindent
+    \textbf{Remark}%
+    \if\relax\detokenize{#1}\relax
+    \else\ \textnormal{(#1)}%
+    \fi
+    \textbf{.}\itshape
+}{%
+    \qed
+    \smallskip
+}
+
+\newtheorem{question}{Open Question}
+\renewcommand{\thequestion}{(\Alph{question})}
+
+
+
+
+%\def\dpr#1{{\color{red}{#1}}}
+%\def\dpr#1{{{#1}}}
+\def\revision#1{{\color{red}{#1}}}
+
+\def\IOmega{I^\Omega}
+\def\IGamma{I^\Gamma}
+\def\PiOmega{\Pi^\Omega}
+\def\PiGamma{\Pi^\Gamma}
+
+\def\refine{{\texttt{refine}}}
+\def\T{\mathbb T}
+
+\DeclareRobustCommand{\CSrange}[1]%
+{\ensuremath{[#1]}}

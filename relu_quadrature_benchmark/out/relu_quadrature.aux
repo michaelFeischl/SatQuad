@@ -2,44 +2,89 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
-\@writefile{toc}{\contentsline {section}{\tocsection {}{1}{From a dyadic sum to a model count}}{1}{section.1}\protected@file@percent }
-\newlabel{eq:grid}{{1}{1}{From a dyadic sum to a model count}{equation.1.1}{}}
-\newlabel{eq:constants}{{2}{1}{From a dyadic sum to a model count}{equation.1.2}{}}
-\newlabel{thm:quadrature}{{1}{1}{Quadrature by one exact count}{theorem.1}{}}
-\newlabel{eq:quadrature}{{3}{1}{Quadrature by one exact count}{equation.1.3}{}}
-\newlabel{eq:error}{{4}{1}{Quadrature by one exact count}{equation.1.4}{}}
-\newlabel{eq:mchoice}{{5}{1}{Quadrature by one exact count}{equation.1.5}{}}
-\newlabel{eq:cost}{{6}{1}{Quadrature by one exact count}{equation.1.6}{}}
-\citation{Tseitin1983}
-\@writefile{toc}{\contentsline {section}{\tocsection {}{2}{Construction and cost of the counting formula}}{2}{section.2}\protected@file@percent }
-\newlabel{lem:circuit}{{2}{2}{Exact evaluation on the grid}{theorem.2}{}}
-\newlabel{eq:gridavg}{{7}{2}{Construction and cost of the counting formula}{equation.2.7}{}}
-\newlabel{rem:bitwise}{{3}{2}{Counts for the individual output bits}{theorem.3}{}}
-\@writefile{toc}{\contentsline {section}{\tocsection {}{3}{Quadrature error}}{3}{section.3}\protected@file@percent }
-\newlabel{eq:lip}{{8}{3}{Quadrature error}{equation.3.8}{}}
-\newlabel{rem:rational}{{4}{3}{Rational parameters with individual denominators}{theorem.4}{}}
-\citation{OpenAI2026}
-\citation{Claude2026}
-\newlabel{rem:subexp}{{5}{4}{Total cost for a prescribed error}{theorem.5}{}}
-\newlabel{eq:subexp-cost}{{9}{4}{Total cost for a prescribed error}{equation.3.9}{}}
-\@writefile{toc}{\contentsline {section}{\tocsection {}{4}{High-dimensional numerical experiments}}{5}{section.4}\protected@file@percent }
-\newlabel{sec:rates}{{4}{5}{High-dimensional numerical experiments}{section.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\tocsubsection {}{4.1}{SAT time versus network size at fixed relative accuracy}}{5}{subsection.4.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Fixed relative accuracy in 8D. $H$ is hidden width, $P$ counts all weights and biases, and $n,M$ are CNF variables and clauses. Times are medians of completed trials; censored rows show the deadline. Errors are relative percentages against the exact integral.}}{6}{table.1}\protected@file@percent }
-\newlabel{tab:size}{{1}{6}{Fixed relative accuracy in 8D. $H$ is hidden width, $P$ counts all weights and biases, and $n,M$ are CNF variables and clauses. Times are medians of completed trials; censored rows show the deadline. Errors are relative percentages against the exact integral}{table.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces SAT wall time versus network size at fixed certified relative accuracy (left); measured construction time and normalized theoretical growth guides $G_w,G_P$ (middle); relative error and its certificate (right). Upward triangles mark timeouts. Both construction guides are normalized at the smallest completed size; they are not runtime guarantees.}}{6}{figure.1}\protected@file@percent }
-\newlabel{fig:size}{{1}{6}{SAT wall time versus network size at fixed certified relative accuracy (left); measured construction time and normalized theoretical growth guides $G_w,G_P$ (middle); relative error and its certificate (right). Upward triangles mark timeouts. Both construction guides are normalized at the smallest completed size; they are not runtime guarantees}{figure.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\tocsubsection {}{4.2}{SAT versus MC over wall time on 8D and 12D bumps}}{7}{subsection.4.2}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces High-dimensional bump comparison. Errors are relative RMSE in percent and $N=2^p$ for MC.}}{7}{table.2}\protected@file@percent }
-\newlabel{tab:bumps}{{2}{7}{High-dimensional bump comparison. Errors are relative RMSE in percent and $N=2^p$ for MC}{table.2}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Relative RMSE versus median wall time for uncorrected SAT and uniform MC. Both axes are logarithmic.}}{7}{figure.2}\protected@file@percent }
-\bibcite{Tseitin1983}{1}
-\bibcite{OpenAI2026}{2}
-\bibcite{Claude2026}{3}
+\abx@aux@refcontext{nty/global//global/global}
+\abx@aux@cite{0}{quadrature}
+\abx@aux@segm{0}{0}{quadrature}
+\abx@aux@cite{0}{qmc}
+\abx@aux@segm{0}{0}{qmc}
+\abx@aux@cite{0}{BungartzGriebel2004}
+\abx@aux@segm{0}{0}{BungartzGriebel2004}
+\abx@aux@cite{0}{RIVERA2022114710}
+\abx@aux@segm{0}{0}{RIVERA2022114710}
+\abx@aux@cite{0}{chen2021qmc}
+\abx@aux@segm{0}{0}{chen2021qmc}
+\abx@aux@cite{0}{liu2024neuralnetworksintegrable}
+\abx@aux@segm{0}{0}{liu2024neuralnetworksintegrable}
+\abx@aux@cite{0}{certquad}
+\abx@aux@segm{0}{0}{certquad}
+\@writefile{toc}{\contentsline {section}{\tocsection {}{1}{Introduction}}{1}{section.1}\protected@file@percent }
+\newlabel{sec:introduction}{{1}{1}{Introduction}{section.1}{}}
+\newlabel{sec:introduction@cref}{{[section][1][]1}{[1][1][]1}}
+\abx@aux@cite{0}{Huster2018Lipschitz}
+\abx@aux@segm{0}{0}{Huster2018Lipschitz}
+\@writefile{toc}{\contentsline {section}{\tocsection {}{2}{Deterministic quadrature via $\#\mathrm  {SAT}$}}{2}{section.2}\protected@file@percent }
+\newlabel{sec:counting_quadrature}{{2}{2}{Deterministic quadrature via \texorpdfstring {$\#\mathrm {SAT}$}{\#SAT}}{section.2}{}}
+\newlabel{sec:counting_quadrature@cref}{{[section][2][]2}{[1][1][]2}}
+\newlabel{eq:counting_midpoints}{{1}{2}{Deterministic quadrature via \texorpdfstring {$\#\mathrm {SAT}$}{\#SAT}}{equation.2.1}{}}
+\newlabel{eq:counting_midpoints@cref}{{[equation][1][]1}{[1][2][]2}}
+\newlabel{lem:counting_midpoint_error}{{2.1}{2}{}{theorem.2.1}{}}
+\newlabel{lem:counting_midpoint_error@cref}{{[lemma][1][2]2.1}{[1][2][]2}}
+\newlabel{eq:counting_midpoint_error}{{2}{2}{}{equation.2.2}{}}
+\newlabel{eq:counting_midpoint_error@cref}{{[equation][2][]2}{[1][2][]2}}
+\newlabel{eq:counting_variation}{{3}{2}{Deterministic quadrature via \texorpdfstring {$\#\mathrm {SAT}$}{\#SAT}}{equation.2.3}{}}
+\newlabel{eq:counting_variation@cref}{{[equation][3][]3}{[1][2][]2}}
+\newlabel{eq:counting_line_variation}{{4}{2}{Deterministic quadrature via \texorpdfstring {$\#\mathrm {SAT}$}{\#SAT}}{equation.2.4}{}}
+\newlabel{eq:counting_line_variation@cref}{{[equation][4][]4}{[1][2][]2}}
+\newlabel{thm:counting_quadrature}{{2.2}{4}{}{theorem.2.2}{}}
+\newlabel{thm:counting_quadrature@cref}{{[theorem][2][2]2.2}{[1][4][]4}}
+\newlabel{eq:counting_size}{{5}{4}{}{equation.2.5}{}}
+\newlabel{eq:counting_size@cref}{{[equation][5][]5}{[1][4][]4}}
+\newlabel{eq:counting_signed_sum}{{6}{4}{}{equation.2.6}{}}
+\newlabel{eq:counting_signed_sum@cref}{{[equation][6][]6}{[1][4][]4}}
+\newlabel{eq:counting_integer_layer}{{7}{5}{Deterministic quadrature via \texorpdfstring {$\#\mathrm {SAT}$}{\#SAT}}{equation.2.7}{}}
+\newlabel{eq:counting_integer_layer@cref}{{[equation][7][]7}{[1][5][]5}}
+\abx@aux@cite{0}{Tseitin1983}
+\abx@aux@segm{0}{0}{Tseitin1983}
+\abx@aux@cite{0}{sipser13}
+\abx@aux@segm{0}{0}{sipser13}
+\abx@aux@cite{0}{OpenAI2026ETH}
+\abx@aux@segm{0}{0}{OpenAI2026ETH}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Rectangle counting for $\mathcal  {R}_\Phi (x)=x+g(g(v(x)))$ on $[0,1]$, where $v(x):=\sigma (2x)-\sigma (5x-3)+\sigma (5x-4)$ and $g(t):=\sigma (2t)-\sigma (3t-1)$. Here $m=2$ and $q_\ell =1$ for every layer.}}{7}{figure.1}\protected@file@percent }
+\newlabel{fig:counting_rectangles}{{1}{7}{Rectangle counting for $\realization _\Phi (x)=x+g(g(v(x)))$ on $[0,1]$, where $v(x):=\sigma (2x)-\sigma (5x-3)+\sigma (5x-4)$ and $g(t):=\sigma (2t)-\sigma (3t-1)$. Here $m=2$ and $q_\ell =1$ for every layer}{figure.1}{}}
+\newlabel{fig:counting_rectangles@cref}{{[figure][1][]1}{[1][7][]7}}
+\newlabel{cor:counting_complexity}{{2.3}{8}{}{theorem.2.3}{}}
+\newlabel{cor:counting_complexity@cref}{{[corollary][3][2]2.3}{[1][7][]8}}
+\newlabel{eq:counting_work_constant}{{8}{8}{}{equation.2.8}{}}
+\newlabel{eq:counting_work_constant@cref}{{[equation][8][]8}{[1][8][]8}}
+\newlabel{eq:counting_work_error}{{9}{8}{}{equation.2.9}{}}
+\newlabel{eq:counting_work_error@cref}{{[equation][9][]9}{[1][8][]8}}
+\newlabel{eq:counting_runtime}{{10}{8}{Deterministic quadrature via \texorpdfstring {$\#\mathrm {SAT}$}{\#SAT}}{equation.2.10}{}}
+\newlabel{eq:counting_runtime@cref}{{[equation][10][]10}{[1][8][]8}}
+\newlabel{eq:counting_budget_precision}{{11}{8}{Deterministic quadrature via \texorpdfstring {$\#\mathrm {SAT}$}{\#SAT}}{equation.2.11}{}}
+\newlabel{eq:counting_budget_precision@cref}{{[equation][11][]11}{[1][8][]8}}
+\@writefile{toc}{\contentsline {section}{\tocsection {}{3}{Numerical experiments}}{9}{section.3}\protected@file@percent }
+\newlabel{sec:rates}{{3}{9}{Numerical experiments}{section.3}{}}
+\newlabel{sec:rates@cref}{{[section][3][]3}{[1][8][]9}}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces High-dimensional bump comparison. Errors are relative RMSE in percent and $N=2^p$ for MC.}}{9}{table.1}\protected@file@percent }
+\newlabel{tab:bumps}{{1}{9}{High-dimensional bump comparison. Errors are relative RMSE in percent and $N=2^p$ for MC}{table.1}{}}
+\newlabel{tab:bumps@cref}{{[table][1][]1}{[1][9][]9}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Relative RMSE versus median wall time for SAT (\textcolor {red}{red line}) and uniform MC (\textcolor {blue}{blue line}). }}{9}{figure.2}\protected@file@percent }
 \newlabel{tocindent-1}{0pt}
 \newlabel{tocindent0}{13.99164pt}
 \newlabel{tocindent1}{19.46663pt}
 \newlabel{tocindent2}{32.1809pt}
 \newlabel{tocindent3}{0pt}
-\@writefile{toc}{\contentsline {section}{\tocsection {}{}{References}}{8}{section*.1}\protected@file@percent }
-\gdef \@abspage@last{8}
+\@writefile{toc}{\contentsline {section}{\tocsection {}{}{References}}{10}{section*.1}\protected@file@percent }
+\abx@aux@read@bbl@mdfivesum{47A83337CD2789F8726091432DC52E92}
+\abx@aux@defaultrefcontext{0}{BungartzGriebel2004}{nty/global//global/global}
+\abx@aux@defaultrefcontext{0}{chen2021qmc}{nty/global//global/global}
+\abx@aux@defaultrefcontext{0}{quadrature}{nty/global//global/global}
+\abx@aux@defaultrefcontext{0}{qmc}{nty/global//global/global}
+\abx@aux@defaultrefcontext{0}{certquad}{nty/global//global/global}
+\abx@aux@defaultrefcontext{0}{Huster2018Lipschitz}{nty/global//global/global}
+\abx@aux@defaultrefcontext{0}{liu2024neuralnetworksintegrable}{nty/global//global/global}
+\abx@aux@defaultrefcontext{0}{OpenAI2026ETH}{nty/global//global/global}
+\abx@aux@defaultrefcontext{0}{RIVERA2022114710}{nty/global//global/global}
+\abx@aux@defaultrefcontext{0}{sipser13}{nty/global//global/global}
+\abx@aux@defaultrefcontext{0}{Tseitin1983}{nty/global//global/global}
+\gdef \@abspage@last{10}
