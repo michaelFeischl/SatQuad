@@ -1,15 +1,15 @@
-[0] Config.pm:307> INFO - This is Biber 2.19
+[0] Config.pm:307> INFO - This is Biber 2.17
 [0] Config.pm:310> INFO - Logfile is 'out/relu_quadrature.blg'
-[31] biber-darwin:340> INFO - === Sun Nov 29, 2026, 21:45:38
-[38] Biber.pm:419> INFO - Reading 'out/relu_quadrature.bcf'
-[76] Biber.pm:979> INFO - Found 11 citekeys in bib section 0
-[82] Biber.pm:4419> INFO - Processing section 0
-[87] Biber.pm:4610> INFO - Looking for bibtex file 'literature.bib' for section 0
-[94] bibtex.pm:1713> INFO - LaTeX decoding ...
-[284] bibtex.pm:1519> INFO - Found BibTeX data source 'literature.bib'
-[342] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
-[342] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
-[342] Biber.pm:4239> INFO - Sorting list 'nty/global//global/global' of type 'entry' with template 'nty' and locale 'en-US'
-[342] Biber.pm:4245> INFO - No sort tailoring available for locale 'en-US'
-[349] bbl.pm:660> INFO - Writing 'out/relu_quadrature.bbl' with encoding 'UTF-8'
-[351] bbl.pm:763> INFO - Output to out/relu_quadrature.bbl
+[58] biber:340> INFO - === Mo Nov 30, 2026, 06:40:13
+[67] Biber.pm:418> INFO - Reading 'out/relu_quadrature.bcf'
+[110] Biber.pm:972> INFO - Found 11 citekeys in bib section 0
+[118] Biber.pm:4383> INFO - Processing section 0
+[130] Biber.pm:4574> INFO - Looking for bibtex file 'literature.bib' for section 0
+[141] bibtex.pm:1713> INFO - LaTeX decoding ...
+[451] bibtex.pm:1518> INFO - Found BibTeX data source 'literature.bib'
+[554] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'variable = shifted' with 'variable = non-ignorable'
+[554] UCollate.pm:68> INFO - Overriding locale 'en-US' defaults 'normalization = NFD' with 'normalization = prenormalized'
+[554] Biber.pm:4203> INFO - Sorting list 'nty/global//global/global' of type 'entry' with template 'nty' and locale 'en-US'
+[554] Biber.pm:4209> INFO - No sort tailoring available for locale 'en-US'
+[567] bbl.pm:654> INFO - Writing 'out/relu_quadrature.bbl' with encoding 'UTF-8'
+[574] bbl.pm:757> INFO - Output to out/relu_quadrature.bbl
