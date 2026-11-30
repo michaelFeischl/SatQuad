@@ -1,5 +1,6 @@
 .lake/
 .scratch/
+out/
 .venv/
 __pycache__/
 *.pyc
