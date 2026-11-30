@@ -3,6 +3,7 @@
 \usepackage{lmodern}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs,graphicx}
+\usepackage{xcolor}
 \usepackage[a4paper,margin=27mm]{geometry}
 \usepackage[hidelinks]{hyperref}
 \usepackage{cleveref}
@@ -30,16 +31,16 @@
 \newcommand{\fz}[1]{#1}
 \newcommand{\mf}[1]{#1}
 \newcommand{\bg}[1]{#1}
-\title[Quadrature by model counting]{Fast quadrature of neural networks via \texorpdfstring{$\#\mathrm{SAT}$}{\#SAT}}
-\hypersetup{pdftitle={Quadrature of ReLU networks by model counting}}
+\title[Fast quadrature of neural networks via \texorpdfstring{$\#\mathrm{SAT}$}{\#SAT}]{Fast quadrature of neural networks via \texorpdfstring{$\#\mathrm{SAT}$}{\#SAT}}
+\hypersetup{pdftitle={Fast quadrature of neural networks via \#SAT}}
 \author{Michael Feischl, Benedikt Gr\"a\ss le, Fabian Zehetgruber}
-\thanks{The technical details were worked out using AI based on the main ideas/arguments from the authors and we provide a LEAN certificate of the $d=1$ case of Theorem~\ref{thm:counting_quadrature} at \url{https://github.com/michaelFeischl/SatQuad}.
+\thanks{The technical details were worked out using AI based on the main ideas/arguments from the authors and we provide a LEAN certificate of the $d=1$ case of \Cref{thm:counting_quadrature} at \url{https://github.com/michaelFeischl/SatQuad}.
 Funded by the Deutsche Forschungsgemeinschaft (DFG, German Research Foundation) -- Project-ID 258734477 -- SFB 1173, the Austrian Science Fund (FWF)
 under the special research program Taming complexity in PDE systems (grant SFB F65) as well as projects I6667-N and P36150. This work was also supported by the ERC grant OPTIMAL (grant agreement No. 101125225). }
 \begin{document}
 
 \begin{abstract}
-       We show that any algorithm for counting satisfying assignments of boolean formulas (model counting) can be used to approximate integrals where the integrand is the realization of a neural network. The overhead to translate the quadrature problem into a model counting problem is negligible and new subexponential algorithms for counting 3-SAT solutions translate to super algebraic quadrature algorithms for neural networks without curse of dimensionality. 
+	We show that any algorithm for counting satisfying assignments of Boolean formulas (model counting) can be used to approximate integrals where the integrand is the realization of a neural network. The overhead to translate the quadrature problem into a model counting problem is negligible and new subexponential algorithms for counting 3-SAT solutions translate to superalgebraic quadrature algorithms for neural networks without curse of dimensionality.
 \end{abstract}
 \maketitle
 
@@ -65,6 +66,12 @@ polynomial approximation, and regularization. Chen et
 al.~\cite{chen2021qmc} analyze quasi-Monte Carlo sampling for the deep Ritz
 method. Approaches that use the network representation directly include forward integration algorithms with a corrective
 procedure~\cite{liu2024neuralnetworksintegrable} and an adaptive method that gives certified error bounds~\cite{certquad}. 
+For neural network integrands, there are no higher-order quadrature
+algorithms based solely on point evaluations
+\cite{t2p,grohs2025theorytopracticegapneuralnetworks}. As in~\cite{FGZ25}, the algorithm
+instead receives the complete network, including its weights, so this barrier
+does not apply here.
+In fact, access to the weights is known to allow exact quadrature for networks with one hidden layer~\cite[Sec.~5]{FGZ25}.
 
 In this work, we exploit the finite arithmetic description of a ReLU
 network with rational parameters to evaluate a tensor midpoint sum by
@@ -79,6 +86,17 @@ convergence for each fixed network. Section~\ref{sec:counting_quadrature}
 develops the reduction and its analysis, and Section~\ref{sec:rates}
 compares the method with uniform Monte Carlo integration.
 
+\paragraph{General notation.}
+A Boolean variable takes values in $\{0,1\}$, and a literal is a variable or its negation.
+A clause is a disjunction of literals, and a formula in conjunctive normal form (CNF) is a conjunction of clauses.
+A $k$-CNF has at most $k$ literals per clause.
+We write $\#\mathrm{SAT}(\alpha)$ for the number of assignments to all declared variables that satisfy a CNF $\alpha$.
+An algorithm is uniform if a single procedure handles all admissible networks and precisions.
+Encoding lengths count binary digits; bit complexity counts elementary bit operations.
+For a work budget $N\in\mathbb{N}$, word-RAM runtime counts arithmetic, Boolean, and memory operations on words of $\mathcal O(\log_2(N))$ bits.
+An error rate $e(N)$ is superalgebraic if $N^a e(N)\to0$ as $N\to\infty$ for every fixed $a>0$.
+For $d,w,L\in\N$ with $1\leq d\leq w$, $L\geq1$, and finite $\theta\subset\Q$, we denote by $\nn(d,w,L,\theta)$ the class of scalar-valued ReLU networks with input dimension $d$, depth at most $L$, all layer widths (including the input width) at most $w$, and parameters in $\theta$.
+
 \section{Deterministic quadrature via \texorpdfstring{$\#\mathrm{SAT}$}{\#SAT}}
 \label{sec:counting_quadrature}
 
@@ -86,19 +104,29 @@ A quadrature sum can be evaluated by counting the satisfying assignments
 of one Boolean formula, without enumerating its grid points.
 The reduction and its error estimate are independent of any particular
 counting algorithm.
+We use the rectified linear unit (ReLU) $\sigma(t):=\max\{t,0\}$,
+applied componentwise to vectors.
 
-For a scalar-valued ReLU feed-forward network $\Phi$ with input dimension $d$ and depth $L$ define its realization $\realization_\Phi$ as
+For a scalar-valued ReLU
+	feed-forward network $\Phi$ with input dimension $d\in\mathbb{N}$ and depth $L\in\mathbb{N}$, define its realization $\realization_\Phi$ as
 \begin{align*}
-\realization_\Phi(x) = \bW_L\phi(\bW_{L-1}\phi(\cdots \bW_2\phi(\bW_1x+\bb_1)+\bb_2\cdots)+\bb_{L-1})+\bb_L\in \R,
+\realization_\Phi(x) = \bW_L\sigma(\bW_{L-1}\sigma(\cdots \bW_2\sigma(\bW_1x+\bb_1)+\bb_2\cdots)+\bb_{L-1})+\bb_L\in \R
 \end{align*} 
-with weight matrices $\bW_\ell$ and bias vectors $\bb_\ell$ of dimensions bounded by $w_\ell\in \N$ for all $\ell=1,\ldots, L$.
-With $|\bW_\ell|$ denoting the elementwise absolute value matrix, define
+with positive layer width $w_\ell\in\mathbb{N}$, where $w_0=d$, $w_L=1$, and
+$\bW_\ell\in\R^{w_\ell\times w_{\ell-1}}$,
+$\bb_\ell\in\R^{w_\ell}$ for $\ell=1,\ldots,L$.
+Set $w:=\max_{0\leq\ell\leq L}w_\ell$.
+With the induced maximum norm $\norm{\bullet}{\infty}$ and the elementwise absolute value matrix $|\bW_\ell|$, define
 \begin{align*}
     K_\Phi&:=\prod_{\ell=1}^{L}\norm{\bW_\ell}{\infty},
     & (c_1,\ldots,c_d)&:=|\bW_{L}|\cdots|\bW_1|\in \R^{1\times d}.
 \end{align*}
 Then $\sum_{a=1}^d c_a\leq K_\Phi$ by
-submultiplicativity of the induced maximum norm. For $m\in\N$, define the tensor grid and tensor quadrature formula
+submultiplicativity of the induced maximum norm.
+The constant $K_\Phi$ bounds the Lipschitz constant of the
+realisation with respect to the maximum norm, and each $c_a$ bounds
+its Lipschitz constant in coordinate $1\leq a\leq d$.
+For $m\in\N$, define the tensor grid and tensor quadrature formula
 \begin{align}\label{eq:counting_midpoints}
     J_{m,d}&:=\{0,\ldots,2^m-1\}^d,
     &\bx_{\boldsymbol j}&:=2^{-m}(\boldsymbol j+\boldsymbol{1/2}),
@@ -118,21 +146,21 @@ For every scalar-valued ReLU network $\Phi$ and $m\in\N$,
 For a continuous piecewise affine function $g:[0,1]\to\R$, write
 \[
     V_*(g):=\operatorname{Var}_{(0,1)}(g')
-                +|g'(0+)|+|g'(1-)|.
+                +|g'(0+)|+|g'(1-)|
 \]
-Here the variation of the piecewise constant derivative is the sum of
-the absolute jumps at its interior breakpoints. Equivalently, $V_*(g)$
+Here the variation $\operatorname{Var}_{(0,1)}(g')$ of the piecewise constant derivative g' is the sum of the absolute jumps at its interior breakpoints.
+Equivalently, $V_*(g)$
 is the variation of the derivative of the constant extension of $g$
 to $\R$. This is the intrinsic variability used
-in~\cite[Definition~4 and Lemmas~1--2]{Huster2018Lipschitz}, applied
-to that extension. For continuous piecewise affine $g_i$ and real
-coefficients $b,a_i$, we have
+in~\cite[Definition~4]{Huster2018Lipschitz}, applied
+to $g'$ for that extension.
+Lemmas 1--2 therein show, for continuous piecewise affine functions $g_i:[0,1]\to\mathbb{R}$ and real coefficients $b,a_i\in\mathbb{R}$, that
 \begin{align}\label{eq:counting_variation}
     V_*\left(b+\sum_i a_i g_i\right)
         \leq\sum_i|a_i|V_*(g_i),
     \qquad V_*(\sigma\circ g)\leq V_*(g).
 \end{align}
-The first inequality follows from subadditivity and homogeneity of
+Indeed, the first inequality follows from subadditivity and homogeneity of
 variation. For the second, consider the finite sequence of slopes of
 the constant extension, including the zero slopes at both ends.
 On a component of its nonpositive set with nonempty interior, ReLU
@@ -157,7 +185,8 @@ the intervening ReLU activations therefore yields
         (x_1,\ldots,x_{a-1},t,x_{a+1},\ldots,x_d)\bigr)
     \leq2c_a.
 \end{align}
-This argument also allows the final affine layer to have signed output.
+This is the argument of \cite[Theorem~1]{Huster2018Lipschitz}, with absolute weights
+$|W^\ell|$ in place of layer norms, and also allows the final affine layer to have signed output.
 
 Put $h:=2^{-m}$. If $\tau_\nu\in(0,1)$ are the breakpoints of $g$
 and $\Delta_\nu$ the jumps of $g'$, then
@@ -197,7 +226,8 @@ contributes its own term to this sum. Breakpoints on grid boundaries
 contribute zero error.
 
 We now pass from this one-dimensional estimate to the tensor-product
-rule. The one-dimensional estimate, together with
+rule. Let $I_a$ denote the integral of the coordinate $1\leq a\leq d$ over $[0,1]$, and let $Q_a$ apply the midpoint rule of mesh size $h$ in that coordinate.
+The one-dimensional estimate, together with
 \eqref{eq:counting_line_variation}, holds for every fixed choice of
 the other coordinates, with the same bound $2c_a$ on the slope
 variation. Taking the supremum over those coordinates therefore gives
@@ -233,23 +263,26 @@ For the counting reduction, let $\Phi$ be
 scalar-valued, with actual depth $L$, and let
 $\theta\subset\Q$ be a finite set of parameters, i.e., each entry of $\bW_\ell$ and $\bb_\ell$ is contained in $\theta$. Write each parameter in reduced form
 as $a/b$, with $a\in\Z$ and $b\in\N$, normalizing zero to $0/1$.
-Choose $p\in\N$ such that $|a|\leq2^p$ and $b\leq2^p$ for every
+Choose $p\in\N$ such that $|a|\leq2^{p}$ and $b\leq2^{p}$ for every
 parameter. For fixed $\theta$, this choice is independent of the
-architecture and quadrature accuracy. Define
-\begin{align*}
+architecture and quadrature accuracy.
+For a matrix $W$, write
+$\operatorname{supp}(W):=\{(i,j):W_{ij}\neq0\}$ for the set of indices
+of its nonzero entries. Define
+\begin{align}\nonumber
     P_\ell&:=\#\operatorname{supp}(\bW_\ell)+w_\ell,
     &r_\ell&:=\max\left\{1,\max_i
         \#\{j:(\bW_\ell)_{ij}\neq0\}\right\},\\
     P_\Phi&:=\sum_{\ell=1}^{L}P_\ell,
-    &r_\Phi&:=\max_{\ell=1,\ldots,L}r_\ell.
-\end{align*}
+		  &r_\Phi&:=\max_{\ell=1,\ldots,L}r_\ell.\label{eqn:PPhi_def}
+\end{align}
 Thus $P_\Phi$ counts nonzero weights and all bias positions, and
 $r_\Phi$ bounds the nonzero inputs into a layer.
 
 \begin{theorem}\label{thm:counting_quadrature}
 Let $\Phi$ be a scalar-valued ReLU network of depth $L$ whose
-parameters are rational numbers $a/b$, with $|a|\leq2^p$ and
-$1\leq b\leq2^p$, as above. The denominators may differ between
+parameters are rational numbers $a/b$, with $|a|\leq2^{p}$ and
+$1\leq b\leq2^{p}$, as above. The denominators may differ between
 parameters, including within a layer. For each layer $\ell$, let
 $q_\ell$ be the least common multiple of its parameter denominators.
 Then $q_\ell\bW_\ell$ and $q_\ell\bb_\ell$ have integer entries.
@@ -290,7 +323,16 @@ $Q_m(\Phi)$ satisfies the integration error bound
 \eqref{eq:counting_midpoint_error}.
 
 \end{theorem}
-\begin{proof}
+
+Here $B$ is a common bit width for the exact integer evaluation of the network.
+As shown in the proof of \Cref{thm:counting_quadrature} below, every input numerator and every intermediate integer has absolute value at most $2^{B-2}$ and thus admits a signed binary representation with $B$ bits.
+
+\begin{proof}[Proof of \Cref{thm:counting_quadrature}]
+A Boolean circuit is a finite directed acyclic graph whose input
+nodes carry bits and whose gates compute Boolean functions of their
+inputs. We use two-input AND and OR gates and one-input NOT gates,
+together with constant nodes carrying $0$ or $1$. Thus every gate has
+at most two inputs, a property called bounded fan-in.
 We first construct a Boolean circuit which computes an exact integer
 numerator of $\realization_\Phi(\bx_{\boldsymbol j})$ from the binary
 digits of a midpoint index $\boldsymbol j\in J_{m,d}$. We then add
@@ -433,13 +475,24 @@ $\sum_{\boldsymbol j\in J_{m,d}}\widetilde U_{\boldsymbol j}$.
 Replace the gates of the extended circuit by AND and NOT gates,
 incurring only a constant-factor increase in size. Introduce one
 Boolean variable for each gate output and each constant wire, in
-addition to the $dm+B$ free input variables. Impose full Tseytin
-equivalences~\cite{Tseitin1983,sipser13} to enforce the value computed
-by each gate. Constant wires are fixed by
-\emph{unit clauses}, each consisting of just one literal: $(z)$ forces
-$z=1$, and $(\neg z)$ forces $z=0$. Add a unit clause requiring the
+addition to the $dm+B$ free input variables.
+For an AND gate with input pair $(x,y)$ and output $z$, impose
+\[
+    (\neg z\lor x)\land(\neg z\lor y)
+        \land(z\lor\neg x\lor\neg y).
+\]
+This forces $z=1$ exactly when $x=y=1$.
+For a NOT gate with input $x$ and output $z$, impose
+\[
+    (x\lor z)\land(\neg x\lor\neg z),
+\]
+which forces $z=1-x$.
+A constant node with variable $z$ is fixed by the \emph{unit clause} $(z)$ for the
+value $1$ or $(\neg z)$ for the value $0$.
+Add another unit clause requiring the
 comparator output to be one, and call the resulting conjunction
 $\alpha_m$.
+This construction is called a Tseytin encoding~\cite{Tseitin1983,sipser13}.
 For each assignment of the free input variables, the constants and
 then the gates, evaluated in topological order (each gate after all of
 its inputs), determine all auxiliary variables uniquely. This unique
@@ -449,8 +502,7 @@ $t<\widetilde U_{\boldsymbol j}$. Thus each accepted pair
 $(\boldsymbol j,t)$ gives exactly one satisfying assignment of
 $\alpha_m$, and every satisfying assignment arises in this way.
 
-To ensure that all free inputs occur in the formula, also add the
-tautological clause $(x\lor\neg x)$ for each grid and threshold bit.
+Free input bits that occur in no clause are still counted, since $\#\mathrm{SAT}(\alpha_m)$ counts assignments to all declared variables.
 These clauses impose no restrictions and do not introduce variables.
 They ensure that even unused input coordinates or a constant network
 do not cause free bits to disappear from the count. It follows that
@@ -469,8 +521,8 @@ There are $dm+B$ free variables and
 $\mathcal O(B\sum_{\ell=1}^{L}P_\ell p_\ell+B)$ gate and constant
 variables. By~\eqref{eq:counting_size}, their total number $n_m$ is
 $\mathcal O(S_{\Phi,m})$.
-Every gate contributes at most three clauses, each constant one clause,
-and each free variable one tautology. Including the output clause,
+Every gate contributes at most three clauses and each constant one clause.
+Including the output clause,
 the number of clauses is at most four times the actual number of
 variables. Each clause has at most three literals. Variable labels use
 $\mathcal O(\log_2(2+S_{\Phi,m}))$ bits, proving the encoding bound.
@@ -552,8 +604,8 @@ The sparse estimate counts only stored nonzero connections and all
 neurons. If the input is dense, reading its zero entries is included
 separately through $B_{\rm in}$. A sharper bound applies when all
 parameters can be written with one common denominator $q$, where
-$q\leq2^p$ and all corresponding numerators have absolute value at
-most $2^p$. Each $q_\ell$ then divides $q$, so the scaled coefficients
+$q\leq2^{p}$ and all corresponding numerators have absolute value at
+most $2^{p}$. Each $q_\ell$ then divides $q$, so the scaled coefficients
 also satisfy $p_\ell\leq p$. Consequently,
 \[
     S_{\Phi,m}\leq dm+P_\Phi p
@@ -572,10 +624,10 @@ There is an absolute integer $C_0\geq1$ such that, for every finite
 $\theta\subset\Q$, there is a uniform deterministic
 algorithm $\cA_{\#\mathrm{SAT}}$ with the following property.
 Let $q$ be the least common multiple of the reduced denominators in
-$\theta$, and fix $p\in\N$ such that $q\leq2^p$ and
-$|q\vartheta|\leq2^p$ for every $\vartheta\in\theta$.
-For every scalar-valued ReLU network $\Phi$ with parameters in $\theta$,
-put
+$\theta$, and fix $p\in\N$ such that $q\leq2^{p}$ and
+$|q\vartheta|\leq2^{p}$ for every $\vartheta\in\theta$.
+For every scalar-valued ReLU network $\Phi$ with parameters in $\theta$%
+, input dimension $d\in\mathbb{N}$, and $P_{\Phi}$ defined in~\eqref{eqn:PPhi_def}, the following holds with
 \begin{align}\label{eq:counting_work_constant}
     c_\Phi:=\frac{1}{16C_0(1+d+P_\Phi p)}.
 \end{align}
@@ -648,7 +700,7 @@ increasing $N_{0,\Phi}$.
 If $K_\Phi=0$, the realization is constant and one exact evaluation
 suffices. On a fixed class $\nn(d,w,L,\theta)$, both the encoding length
 and $d+P_\Phi p$ are uniformly bounded, and
-$K_\Phi\leq(r_\Phi2^p)^{L}$ is uniformly bounded as well.
+$K_\Phi\leq(r_\Phi2^{p})^{L}$ is uniformly bounded as well.
 The constants can therefore be chosen uniformly on that class.
 \end{proof}
 
