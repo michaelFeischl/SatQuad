@@ -1,13 +1,13 @@
 # Fdb version 4
-["biber out/relu_quadrature"] 1795985137.39395 "out/relu_quadrature.bcf" "out/relu_quadrature.bbl" "out/relu_quadrature" 1795985654.37108 0
-  "literature.bib" 1795985013.41811 174460 c3b897029efdc267d1da3ba229af4dfe ""
-  "out/relu_quadrature.bcf" 1795985654.26963 108460 a40109ecb33904a7a67fe3ff8d3abc10 "pdflatex"
+["biber out/relu_quadrature"] 1796030927.93123 "out/relu_quadrature.bcf" "out/relu_quadrature.bbl" "out/relu_quadrature" 1796031047.94909 0
+  "literature.bib" 1796030905.20528 175122 836f2a39616e43044a7591c9ed3a4d25 ""
+  "out/relu_quadrature.bcf" 1796031047.85613 108600 22c8c7021a0b80440b1e265be2dd1cd6 "pdflatex"
   (generated)
   "out/relu_quadrature.bbl"
   "out/relu_quadrature.blg"
   (rewritten before read)
-["pdflatex"] 1795985653.16723 "/Users/michael/Repositories/SatQuad/relu_quadrature_benchmark/relu_quadrature.tex" "out/relu_quadrature.pdf" "relu_quadrature" 1795985654.37134 0
-  "/Users/michael/Repositories/SatQuad/relu_quadrature_benchmark/relu_quadrature.tex" 1795985653.08048 32715 6c65d5ec00078a71202b1cbb2f9eae84 ""
+["pdflatex"] 1796031046.83144 "/Users/michael/Repositories/SatQuad/relu_quadrature_benchmark/relu_quadrature.tex" "out/relu_quadrature.pdf" "relu_quadrature" 1796031047.94932 0
+  "/Users/michael/Repositories/SatQuad/relu_quadrature_benchmark/relu_quadrature.tex" 1796030924.99109 32715 6c65d5ec00078a71202b1cbb2f9eae84 ""
   "/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc" 1254269338 2375 baa924870cfb487815765f9094cf3728 ""
   "/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathex.enc" 1202520719 3486 c7eadf5dcc57b3b2d11736679f6636ba ""
   "/usr/local/texlive/2024/texmf-dist/fonts/enc/dvips/lm/lm-mathit.enc" 1202520719 2405 5dcf2c1b967ee25cc46c58cd52244aed ""
@@ -222,15 +222,15 @@
   "/usr/local/texlive/2024/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1711396960.17548 5467645 128b85b7cde5f5edc5cb7f1dd7ff8736 ""
   "/usr/local/texlive/2024/texmf-var/web2c/pdftex/pdflatex.fmt" 1711396877 8221424 f89199d2181705e73dccfba0d1a3874b ""
   "/usr/local/texlive/2024/texmf.cnf" 1710266656 577 e590dabc9e28c5b61546e15f63eebcdf ""
-  "benchmark_results.tex" 1795984553.29265 1873 a7c4c130b175bfb548ff913efcb913b9 ""
+  "benchmark_results.tex" 1796031046.71233 3373 860c53086cf464ce091c0509ae0e612c ""
   "bumps_accuracy.png" 1795208935.712 89805 66f9d1afb12f8aa7dc355773c1bed025 ""
   "counting_rectangles.tex" 1795984319.70964 2589 b8f1dd0cc648a7f49888577b486c4663 ""
   "mymacros.tex" 1795976911.7518 3817 956e95f5a51d2ec0143d7233fcb17e8e ""
-  "out/relu_quadrature.aux" 1795985654.26811 6480 fbccdfc63fab8ed6f01ec2591a2eb621 "pdflatex"
-  "out/relu_quadrature.bbl" 1795985139.19093 19213 47a83337cd2789f8726091432dc52e92 "biber out/relu_quadrature"
-  "out/relu_quadrature.out" 1795985654.26895 622 c2d96a3d2d644b3c4c704894346adf4f "pdflatex"
-  "out/relu_quadrature.run.xml" 1795985654.27016 2382 5c0bb6cdc415f422c924dc862ca89818 "pdflatex"
-  "relu_quadrature.tex" 1795985653.08048 32715 6c65d5ec00078a71202b1cbb2f9eae84 ""
+  "out/relu_quadrature.aux" 1796031047.85462 6765 d30da8f0d5caf2b5cea69c887cd59849 "pdflatex"
+  "out/relu_quadrature.bbl" 1796030929.63232 22193 83486f78483ef2b1b2d91e34ca9f95f5 "biber out/relu_quadrature"
+  "out/relu_quadrature.out" 1796031047.85548 622 c2d96a3d2d644b3c4c704894346adf4f "pdflatex"
+  "out/relu_quadrature.run.xml" 1796031047.85661 2382 5c0bb6cdc415f422c924dc862ca89818 "pdflatex"
+  "relu_quadrature.tex" 1796030924.99109 32715 6c65d5ec00078a71202b1cbb2f9eae84 ""
   (generated)
   "out/relu_quadrature.aux"
   "out/relu_quadrature.bcf"

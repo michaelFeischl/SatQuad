@@ -363,6 +363,48 @@
       \endverb
       \keyw{Deep learning,Neural Networks,Ritz method,Least-Squares method,Quadrature rules}
     \endentry
+    \entry{Sharma2019Ganak}{inproceedings}{}
+      \name{author}{4}{}{%
+        {{hash=2ebc97c1eab4d7f7cc603b0a80ad4c33}{%
+           family={Sharma},
+           familyi={S\bibinitperiod},
+           given={Shubham},
+           giveni={S\bibinitperiod}}}%
+        {{hash=aeb2442c2b7335323edbb1ec1080ba0f}{%
+           family={Roy},
+           familyi={R\bibinitperiod},
+           given={Subhajit},
+           giveni={S\bibinitperiod}}}%
+        {{hash=781b1be02fd03c3b0bb119184634c537}{%
+           family={Soos},
+           familyi={S\bibinitperiod},
+           given={Mate},
+           giveni={M\bibinitperiod}}}%
+        {{hash=5c4fa3acb9479a07274e24a36eb9feef}{%
+           family={Meel},
+           familyi={M\bibinitperiod},
+           given={Kuldeep\bibnamedelima S.},
+           giveni={K\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+      }
+      \strng{namehash}{cd5ebb29056cfd0aeaae900de0ffd14b}
+      \strng{fullhash}{a553670ec1697462138f65e7f48ece22}
+      \strng{bibnamehash}{a553670ec1697462138f65e7f48ece22}
+      \strng{authorbibnamehash}{a553670ec1697462138f65e7f48ece22}
+      \strng{authornamehash}{cd5ebb29056cfd0aeaae900de0ffd14b}
+      \strng{authorfullhash}{a553670ec1697462138f65e7f48ece22}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the Twenty-Eighth International Joint Conference on Artificial Intelligence}
+      \field{title}{{GANAK}: A Scalable Probabilistic Exact Model Counter}
+      \field{year}{2019}
+      \field{pages}{1169\bibrangedash 1176}
+      \range{pages}{8}
+      \verb{doi}
+      \verb 10.24963/ijcai.2019/163
+      \endverb
+    \endentry
     \entry{sipser13}{book}{}
       \name{author}{1}{}{%
         {{hash=13b9c16a9de2bb891eb8aa2a768eb2a8}{%
@@ -392,6 +434,33 @@
       \field{title}{Introduction to the Theory of Computation}
       \field{year}{2013}
       \keyw{automata complexity computation hamiltonian np-hardness sipser textbook}
+    \endentry
+    \entry{Soos2025Ganak}{inproceedings}{}
+      \name{author}{2}{}{%
+        {{hash=781b1be02fd03c3b0bb119184634c537}{%
+           family={Soos},
+           familyi={S\bibinitperiod},
+           given={Mate},
+           giveni={M\bibinitperiod}}}%
+        {{hash=5c4fa3acb9479a07274e24a36eb9feef}{%
+           family={Meel},
+           familyi={M\bibinitperiod},
+           given={Kuldeep\bibnamedelima S.},
+           giveni={K\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+      }
+      \strng{namehash}{6a77130bfcc67867169364b55eef989f}
+      \strng{fullhash}{6a77130bfcc67867169364b55eef989f}
+      \strng{bibnamehash}{6a77130bfcc67867169364b55eef989f}
+      \strng{authorbibnamehash}{6a77130bfcc67867169364b55eef989f}
+      \strng{authornamehash}{6a77130bfcc67867169364b55eef989f}
+      \strng{authorfullhash}{6a77130bfcc67867169364b55eef989f}
+      \field{sortinit}{S}
+      \field{sortinithash}{b164b07b29984b41daf1e85279fbc5ab}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{booktitle}{Proceedings of the International Conference on Computer Aided Verification}
+      \field{title}{Engineering an Efficient Probabilistic Exact Model Counter}
+      \field{year}{2025}
     \endentry
     \entry{Tseitin1983}{inbook}{}
       \name{author}{1}{}{%

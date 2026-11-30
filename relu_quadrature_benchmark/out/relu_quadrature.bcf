@@ -2372,6 +2372,8 @@
     <bcf:citekey order="9" intorder="1">Tseitin1983</bcf:citekey>
     <bcf:citekey order="9" intorder="2">sipser13</bcf:citekey>
     <bcf:citekey order="10" intorder="1">OpenAI2026ETH</bcf:citekey>
+    <bcf:citekey order="11" intorder="1">Sharma2019Ganak</bcf:citekey>
+    <bcf:citekey order="11" intorder="2">Soos2025Ganak</bcf:citekey>
   </bcf:section>
   <!-- SORTING TEMPLATES -->
   <bcf:sortingtemplate name="nty">

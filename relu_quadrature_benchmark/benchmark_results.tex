@@ -3,6 +3,34 @@ Carlo. Accuracy is reported only as relative error. For a reference $I>0$,
 the relative error is $|Q-I|/I$; for repeated MC trials we report
 $\sqrt{r^{-1}\sum_i(Q_i-I)^2}/I$.
 
+The implementation is written in Python and uses the GANAK model
+counter~\cite{Sharma2019Ganak,Soos2025Ganak} through the Python package
+\texttt{pyganak}, version~2.9.0. Thus the
+experiments use GANAK's practical counting implementation rather than the
+deterministic algorithm assumed in Corollary~\ref{cor:counting_complexity}.
+The measurements were obtained on an Apple M3 with 24\,GB of memory under
+macOS~14.8.9, using Python~3.12.7 and NumPy~2.5.5, with numerical-library
+thread counts restricted to one.
+
+The benchmark implementation uses a left-endpoint tensor grid and
+floor quantization of the output. For $F=\realization_\Phi$ with
+$0\leq F<1$, the reported estimate is
+\[
+    \widehat I_{m,k}
+    =2^{-dm-k}\sum_{\boldsymbol j\in\{0,\ldots,2^m-1\}^d}
+        \left\lfloor 2^kF(2^{-m}\boldsymbol j)\right\rfloor.
+\]
+Here $k$ is the output precision listed in Table~\ref{tab:bumps}; the
+experiments use $m=k+4$ for the corner bump in eight dimensions and
+$m=k+5$ for the other two networks. The integer sum is obtained from a
+single $3$-CNF model count, using rational network arithmetic and a
+$k$-bit threshold comparison, without enumerating the grid points.
+This discretization differs from the midpoint rule analyzed above.
+
+Reported times are median wall times over three SAT runs and eleven
+independent MC runs per budget, after warm-up. SAT timings include network
+normalization, CNF construction, solver initialization, clause transfer,
+model counting, and rational postprocessing. 
 
 We test integrands that are supported on a tiny subdomain (bumps) and thus are difficult for MC. The corner bumps are $\sigma(1/2-\sum_{a=1}^{d}x_a)$ in $d=8,12$.
 The centered 8D bump is $\sigma(1/4-\sum_{a=1}^{8}|x_a-1/2|)$.
