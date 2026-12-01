@@ -1,5 +1,6 @@
 All numerical examples use eight or twelve input dimensions. SAT denotes the model counting quadrature algorithm developed above,  MC denotes uniform Monte
-Carlo. Accuracy is reported only as relative error. For a reference $I>0$,
+Carlo; its rate $1/2$ holds up to logarithmic factors also for the total word-RAM runtime~\cite[Thm.~3.6]{FGZ25}.
+Accuracy is reported only as relative error. For a reference $I>0$,
 the relative error is $|Q-I|/I$; for repeated MC trials we report
 $\sqrt{r^{-1}\sum_i(Q_i-I)^2}/I$.
 
@@ -46,17 +47,17 @@ zero, hence relative error one.
 \begin{table}[htbp]
 \centering\small
 \caption{High-dimensional bump comparison. Errors are relative RMSE in
-percent and $N=2^p$ for MC.}
+percent and work budget $N$ for MC.}
 \label{tab:bumps}
-\begin{tabular}{lrrrrrr}
+\begin{tabular}{lrrrcrr}
 \toprule
 & \multicolumn{3}{c}{SAT} & \multicolumn{3}{c}{Uniform MC}\\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Network & $k$ & seconds & error (\%) & $p$ & seconds & error (\%)\\
+	Network & $k$ & seconds & error (\%) & $N$ & seconds & error (\%)\\
 \midrule
-Corner bump 8D & 8 & 3.87 & 1.52 & 27 & 5.13 & 47.6\\
-Corner bump 12D & 5 & 6.11 & 23.7 & 27 & 7.52 & 100\\
-Centered bump 8D & 5 & 5.41 & 46 & 27 & 6.01 & 24.3\\
+Corner bump 8D & 8 & 3.87 & 1.52 &  $2^{27}$& 5.13 & 47.6\\
+Corner bump 12D & 5 & 6.11 & 23.7 & $2^{27}$ & 7.52 & 100\\
+Centered bump 8D & 5 & 5.41 & 46 &  $2^{27}$& 6.01 & 24.3\\
 \bottomrule
 \end{tabular}
 \end{table}
