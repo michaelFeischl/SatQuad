@@ -67,6 +67,126 @@ For the first term, K bounds the Lipschitz constant in the maximum norm. A unifo
 
 The sibling Lean development still formalizes the original corrected estimator; this revision updates the manuscript and Python implementation and experiments.
 
+## Squared L2 norm and parameter gradient
+
+`relu_l2_gradient.py` extends the counting algorithm to the loss
+
+```text
+J(θ) = ∫_[0,1)^d F_θ(x)^2 dx,
+∂J/∂θ_p = ∫_[0,1)^d 2 F_θ(x) ∂F_θ(x)/∂θ_p dx.
+```
+
+The parameters are every weight and bias, including zero-valued ones. The network remains scalar-valued, with hidden ReLUs and an affine output, but **the output may be negative or exceed one**. Rational interval analysis supplies all range bounds automatically. The implementation uses exact rational arithmetic and Boolean circuits, without sampling, finite differences, or enumeration of the tensor grid.
+
+```python
+from fractions import Fraction
+from relu_l2_gradient import Parameter, squared_l2_gradient
+
+# F(x) = 1/4 + ReLU(x - 1/2).
+weights = [[[1]], [[1]]]
+biases = [[Fraction(-1, 2)], [Fraction(1, 4)]]
+result = squared_l2_gradient(weights, biases, k=8, input_bits=5)
+print(result.squared_norm.estimate, result.squared_norm.error_bound)
+print(result.weight_gradient)   # Same shape as weights; exact Fraction estimates.
+print(result.bias_gradient)     # Same shape as biases.
+
+# Compute only the output bias derivative; the norm is still included.
+partial = squared_l2_gradient(weights, biases, k=8, input_bits=5,
+                              selected=[Parameter(layer=1, row=0)])
+# Parameter(layer, row, column) selects a weight; column=None selects a bias.
+# Unrequested entries in the shaped gradient arrays are None.
+```
+
+For this example the continuous norm squared is `1/6`. The exact continuous weight derivatives are `19/48` and `7/48`; the corresponding bias derivatives are `1/2` and `3/4`. The returned values approximate these integrals on the specified grid. Each `result.components` entry identifies its parameter and gives the estimate, separate grid and quantization bounds, model count, CNF size, and timing.
+
+```sh
+.venv312/bin/python relu_l2_gradient.py examples/l2_kink.json -k 8 --input-bits 5
+.venv312/bin/python relu_l2_gradient.py examples/l2_kink.json -k 8 --input-bits 5 \
+  --parameter bias:1:0
+.venv312/bin/python -m unittest -v test_relu_l2_gradient
+```
+
+`--parameter weight:L:ROW:COLUMN` and `--parameter bias:L:ROW` use zero-based indices and can be repeated. The API accepts the existing exact `counter(cnf)` callback; the CLI also supports `--counter`, `--count-regex`, `--timeout`, and `--success-codes` as in the original integrator. Ganak remains the default. The stated certificates assume correct integer counts. An approximate counter would need an additional error analysis, especially because signed estimates subtract a known offset.
+
+### Circuit and counting semantics
+
+The shared circuit computes all forward activations and reverse loss adjoints. With `a_0=x`, `z_l=W_l a_(l-1)+b_l`, and `F=z_L`, it computes
+
+```text
+λ_L = 2F,
+λ_l = 1_{z_l > 0} ⊙ (W_(l+1)^T λ_(l+1)),
+g_(b_l,i) = λ_l,i,
+g_(W_l,ij) = λ_l,i · a_(l-1),j.
+```
+
+Signed integer multiplication gates form the squared output and the weight derivatives; bias derivatives directly use the loss adjoints. Thus differentiation happens **before output quantization**. These are integrals of the continuous-network derivatives, not derivatives of the staircase-valued quantized loss.
+
+For a signed component `g=U/D` with certified `|g|≤B`, set `M=ceil(2^k B)`. A threshold word counts
+
+```text
+t < floor(2^k g(x)) + M
+  ⇔ 2^k U - D t + D(M-1) ≥ 0.
+```
+
+Its bit width accommodates the entire range through `2M`. Every input and threshold assignment has a unique extension to the arithmetic gates, so its unweighted count `C` yields `(C/2^(dm) − M)/2^k`. The norm query uses `M=0`, since `F²≥0`. Each query has its own threshold variables and an independent copy of the shared circuit; unused input coordinates still contribute their full grid multiplicity. `compile_l2_gradient(...).problem(parameter)` exposes individual CNFs and decoding when needed (`parameter=None` selects the squared norm).
+
+There is one counter call for the squared norm and one per requested parameter, except integrands proved constant by circuit simplification or identically zero by interval analysis. The forward and reverse circuits are built once; each query adds its own product and threshold comparison. Requesting the full gradient of a large network can therefore require many solves; `selected` supports partial gradients.
+
+### Kinks and error certificates
+
+The convention is **ReLU′(0)=0**. If hidden preactivations are nonzero almost everywhere in the input cube, differentiation under the integral gives the classical parameter gradient above. This sufficient condition is stated in the result and is not automatically checked. At degenerate parameters the API instead returns the integrated backpropagation field with the stated zero-at-zero convention; a classical gradient may not exist. For example, `F_b(x)=1+ReLU(b)` has a nondifferentiable squared norm at `b=0`, where the selected field is zero. The error certificates always concern the integrated selected field.
+
+Gradient integrands may jump across activation boundaries, so the original network Lipschitz certificate cannot be reused. Let `R=product(hidden_width+1)`. On any coordinate line there are at most `R` affine activation regions. A gradient component is quadratic on each open region. If `|g|≤B`, its variation within a region is at most `4B`; boundary and endpoint values, including the zero-at-zero convention, give total variation at most `8BR`. The left-grid error is therefore at most `8dBR·2^(-m)` by telescoping the coordinate quadratures. For the continuous, nonnegative squared output bounded by `B_J`, the corresponding bound is `2dB_JR·2^(-m)`. Floor quantization adds at most `2^(-k)` to either bound. The bounds are deliberately conservative.
+
+By default, the compiler chooses `m≥k` making the grid term at most `2^(-k-1)` for every requested quantity, so each absolute certificate is at most `(3/2)·2^(-k)`. For large/deep networks this may require many input bits. Passing positive `input_bits` overrides that choice and returns the actual, possibly looser certificate. Input and output precisions can be chosen independently.
+
+## Approximate model counting on wider and deeper networks
+
+The additional experiment uses **ApproxMC** (`pyapproxmc==4.4.1`) and compares it with Ganak on the same CNFs. ApproxMC uses randomized XOR hashing, rather than uniform Monte Carlo sampling of network inputs. Its tolerance ε controls a multiplicative factor `1+ε` around the exact model count with per-call probability at least `1−δ`; it is not a bound on total integration error. [ApproxMC documentation](https://github.com/meelgroup/approxmc).
+
+[Three-method time–accuracy comparison](counter_mc_comparison.png) · [MC comparison report](counter_mc_report.html) · [Counter scaling plots](approxmc_scaling.png) · [Full report and tables](approxmc_report.html) · [Raw trials](approxmc_timings.csv) · [Summary](approxmc_summary.csv) · [Environment](approxmc_timings_environment.json)
+
+The width sweep uses 16, 32, 64, and 128 neurons in one hidden layer; the depth sweep uses 1, 2, 4, and 8 hidden layers of width 16. All networks have eight input dimensions. Each coordinate passes through repeated triangular waves, and the output is `1/8 + sum(T_n^depth(x_i))/16`, where `n=width/16`. Each wave preserves the uniform distribution, giving an **exact integral of 3/8** and output range `[1/8,5/8]` at every size. Increasing depth adds genuine oscillations. This structured, separable family is not a scaling law for arbitrary dense networks.
+
+The experiment varies output precision `k=4,6` and ApproxMC tolerance `ε=0.8,0.4`, with `δ=0.2`. It uses `m=k+depth·log₂(width/8)` input bits per coordinate to resolve the oscillations. Thus increasing width/depth also increases input precision. An independent integer convolution computes the exact quantized grid mean outside the timer, separating discretization bias from approximate counting error. Input and threshold bits form an independent support because the gate variables have unique extensions. ApproxMC hashes this support, preserving the full model count.
+
+There are three fresh sequential trials per setting, in seeded shuffled order, with a **10-second deadline** after imports, fixture creation and warmup. Total time includes CNF construction, solver setup, clause transfer, counting and postprocessing; build and count times are also recorded separately. CSVs retain timeouts with missing estimates rather than invented runtime/error values. Plots show median runtime and relative RMSE only for settings with all trials completed; table summaries identify completion counts. Three repetitions are descriptive, not a validation of the probabilistic confidence guarantee. Ganak retains its default probabilistic component cache.
+
+Plain uniform MC is also run on **the identical networks**, at `N=256,4096,65536,1048576` samples with 11 independent trials per budget. It evaluates the full dense network matrices in batches and includes conversion, RNG setup, sampling, evaluation and averaging in its timer. MC runs sequentially with one numerical-library thread and sample budgets run to completion. Its exact relative RMSE is `1/sqrt(54N)` because the output variance is `1/384`.
+
+**Measured result:** ApproxMC speeds up counting relative to Ganak, but plain MC is much faster and more accurate on this family. For width 16 and depth 8, MC with 4096 samples takes a median **0.00113 s** with **0.210%** relative RMSE; ApproxMC at `k=6, ε=0.4` takes **5.57 s** with **2.17%** relative RMSE. All matching Ganak trials exceed 10 seconds. These are actual tested settings, not a matched-runtime comparison. This broadly supported family is easy for MC, unlike the earlier rare-bump examples. [MC raw trials](plain_mc_timings.csv) · [MC environment](plain_mc_timings_environment.json) · [Combined summary](counter_mc_summary.csv).
+
+Reproduce this experiment independently of the older benchmarks:
+
+```sh
+.venv312/bin/python -m pip install pyapproxmc==4.4.1
+.venv312/bin/python -m unittest -v test_benchmark_approxmc test_benchmark_plain_mc test_relu_quadrature test_benchmark_size
+.venv312/bin/python benchmark_approxmc.py --timeout 10
+.venv312/bin/python plot_approxmc.py
+.venv312/bin/python benchmark_plain_mc.py
+.venv312/bin/python plot_counter_mc.py
+```
+
+Use `--widths`, `--depths`, `--base-width`, `--bits`, `--epsilons`, `--delta`, `--repeats`, and `--timeout` for a different sweep. Width divided by eight must be a power of two of at least two. The standalone runner's default deadline is 15 seconds; the recorded run explicitly uses 10. `run_benchmarks.py` continues to run the older experiment suite; the commands above run this additional experiment.
+
+### Focused high-accuracy crossover search
+
+The follow-up holds width 16 and depth 8 fixed and tests `k=8,12,16` against ApproxMC tolerances `ε=0.2,0.1,0.05,0.01`, at `δ=0.2`. Every pair receives one screening trial with a 45-second deadline. Every setting that finishes receives five new, independently seeded validation trials; screening errors are excluded from validation RMSE. Timed-out screens skip validation, and any incomplete validation group has no reported RMSE. Plain MC uses eleven independent trials at each of `N=2^18,2^20,2^22,2^24` samples. All settings and failures remain in the raw data.
+
+**Result:** no crossover was found within this search. The best observed ApproxMC validation RMSE was **0.201718%** at `k=12, ε=0.2`, with median runtime **11.852 s**. Plain MC with 16,777,216 samples achieved **0.002650%** relative RMSE in **3.976 s** (theoretical RMSE 0.003322%). MC was faster and more accurate than all six validated ApproxMC settings. All six screening settings at `ε=0.05` or `0.01` hit the 45-second deadline. There are 86 recorded trials; isolated exact estimates did not persist across seeds.
+
+[High-accuracy comparison](high_accuracy_comparison.png) · [Report](high_accuracy_report.html) · [Raw trials](high_accuracy_timings.csv) · [Validation summary](high_accuracy_summary.csv) · [Protocol and environment](high_accuracy_timings_environment.json)
+
+For `k≥4`, the exact discretized reference is `3/8 − 15/(32·2^k)`. This follows from the uniform distribution of the summed grid indices modulo 16 and avoids exponentially expensive reference convolution at high precision. Tests compare this formula with the independent integer convolution. The reference is used to score errors; neither estimator uses it to improve its estimate.
+
+```sh
+.venv312/bin/python benchmark_high_accuracy.py --timeout 45
+.venv312/bin/python plot_high_accuracy.py
+.venv312/bin/python -m unittest -v test_high_accuracy
+```
+
+A crossover requires both lower median total runtime and lower held-out relative RMSE than a tested MC setting. The report also checks whether MC dominates each completed ApproxMC setting and includes MC's theoretical relative RMSE. A finite timeout-limited search cannot exclude a crossover outside the tested settings.
+
 ## High-dimensional numerical experiments
 
 The reported experiments use only 8D and 12D networks, and all accuracy plots show **relative error**.

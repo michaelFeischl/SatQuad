@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Counting versus plain MC</title>
+<style>body{font:16px system-ui;max-width:1350px;margin:40px auto;padding:0 20px;color:#182431}img{width:100%}p{line-height:1.6}table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:right}</style>
+<h1>Plain Monte Carlo versus approximate model counting</h1>
+<p>On this structured triangular-wave family, plain MC achieves much smaller errors in much less time than either counter.
+This family has no rare-support difficulty: every output lies between 1/8 and 5/8. ApproxMC speeds up counting relative to Ganak,
+but that does not make it the fastest integration method here. The results do not overturn the earlier rare-bump experiment.</p>
+<p>All methods integrate identical eight-dimensional networks against the exact reference 3/8.
+MC draws independent uniform points in the full cube and evaluates the original dense weight matrices, with ReLU after every hidden layer.
+It does not use a triangular-wave shortcut, stratification, or the reference integral in its estimator.
+Timing includes array conversion, RNG initialization, sampling, full network evaluation, and averaging.
+The rational fixtures and warmup are excluded. All runs are sequential with one numerical-library thread.
+MC uses 11 independently seeded trials at each of N=256,4096,65536,1048576 samples; counters use three trials.
+The MC sample budgets run to completion without a deadline. Counter trials have a 10-second deadline, and their
+plots omit groups with any timeout. Lines connect tested settings, without interpolated equal-time claims.</p>
+<p>The exact MC relative RMSE is 1/√(54N), independent of width and depth, since the network output variance is 1/384.
+The dashed curve gives this theoretical error at each measured median runtime. Empirical RMSE is computed against the exact integral.
+Increasing architecture size makes each MC evaluation more expensive, while counter grid precision also grows to resolve the oscillations.</p>
+<img src="counter_mc_comparison.png" alt="Seven time-accuracy comparisons between Ganak, ApproxMC, and plain MC">
+<p>The following table compares actual tested settings: MC with 4096 samples and ApproxMC with k=6, ε=0.4, δ=0.2.
+These settings are not matched in time or accuracy; the plot shows the full tradeoff.</p>
+<table><tr><th>Width</th><th>Depth</th><th>MC median s</th><th>MC RMSE %</th><th>ApproxMC median s</th><th>ApproxMC RMSE %</th><th>ApproxMC completed</th></tr><tr><td>16</td><td>1</td><td>0.000284</td><td>0.197</td><td>0.358</td><td>1.80</td><td>3/3</td></tr>
+<tr><td>32</td><td>1</td><td>0.000434</td><td>0.222</td><td>0.997</td><td>3.45</td><td>3/3</td></tr>
+<tr><td>64</td><td>1</td><td>0.000614</td><td>0.217</td><td>3.281</td><td>3.90</td><td>3/3</td></tr>
+<tr><td>128</td><td>1</td><td>0.001055</td><td>0.202</td><td>incomplete</td><td>—</td><td>2/3</td></tr>
+<tr><td>16</td><td>2</td><td>0.000482</td><td>0.209</td><td>0.705</td><td>3.61</td><td>3/3</td></tr>
+<tr><td>16</td><td>4</td><td>0.000589</td><td>0.180</td><td>1.843</td><td>3.07</td><td>3/3</td></tr>
+<tr><td>16</td><td>8</td><td>0.001125</td><td>0.210</td><td>5.575</td><td>2.17</td><td>3/3</td></tr>
+</table>
+<p><a href="counter_mc_summary.csv">Combined summary</a> · <a href="plain_mc_timings.csv">MC raw trials</a> ·
+<a href="plain_mc_timings_environment.json">MC environment</a> · <a href="approxmc_timings.csv">Counter raw trials</a> ·
+<a href="approxmc_report.html">Counter width/depth report</a></p></html>

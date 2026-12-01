@@ -1,0 +1,47 @@
+\paragraph{Approximate model counting on wider and deeper networks.}
+We additionally replace GANAK by ApproxMC (\texttt{pyapproxmc} 4.4.1),
+which uses randomized XOR hashing to estimate the model count.
+This differs from uniform Monte Carlo evaluation of the integrand.
+The eight-dimensional test family is
+\[
+ F_{w,D}(x)=\frac18+\frac1{16}\sum_{i=1}^{8}T_{w/16}^{\circ D}(x_i),
+ \qquad
+ T_n(t)=2n\sigma(t)+4n\sum_{j=1}^{2n-1}(-1)^j\sigma(t-j/(2n)).
+\]
+The triangular wave preserves the uniform distribution, so every network
+has integral $3/8$ and range $[1/8,5/8]$. Depth introduces additional
+oscillations, rather than identity layers. This separable family is
+structured and does not establish a scaling law for general dense networks.
+We sweep hidden width $w=16,32,64,128$ at depth one and hidden depth
+$D=1,2,4,8$ at width 16. With output precision $k=4,6$, we use
+$m=k+D\log_2(w/8)$ input bits to resolve every fold; thus network growth
+also increases input precision. Integer convolution of the one-coordinate
+grid distributions gives an independent exact discretized reference.
+
+ApproxMC uses $\epsilon=0.8,0.4$ and $\delta=0.2$. Its multiplicative
+count interval has per-call confidence $1-\delta$; this is not a
+deterministic integration-error bound. Input and threshold bits form
+the hashing support, since all gate variables have unique extensions.
+We record both total integration error and error against the exact grid
+mean, separating counting error from discretization bias.
+Three fresh sequential trials per setting are shuffled with a fixed seed.
+The ten-second deadline and total timer start after fixture creation,
+imports and warmup; construction, solver setup, clause transfer, counting
+and postprocessing are included. GANAK retains its default probabilistic
+component cache. Timeouts are censored, and no accuracy is assigned to them.
+Three repeats provide descriptive RMSE, not a check of the nominal
+confidence guarantee.
+Width 16, depth 1, k=6: ApproxMC at epsilon=0.4 took 0.358 seconds (median), with 1.80\% relative RMSE. Ganak took 4.788 seconds with 1.95\% relative error, giving 13.4 times speedup at the measured accuracies.
+
+Width 16, depth 8, k=6: ApproxMC at epsilon=0.4 took 5.575 seconds (median), with 2.17\% relative RMSE. All 3 Ganak trials exceeded 10 seconds.
+
+Width 128, depth 1, k=6: ApproxMC at epsilon=0.8 took 3.888 seconds (median), with 4.96\% relative RMSE. All 3 Ganak trials exceeded 10 seconds.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{approxmc_scaling.pdf}
+\caption{ApproxMC versus GANAK on wider and deeper networks. Runtime and
+relative RMSE are shown only for settings completing all three trials.
+Crosses denote settings with at least one ten-second timeout; dotted
+accuracy lines show exact-count quadrature bias.}
+\label{fig:approxmc-scaling}
+\end{figure}

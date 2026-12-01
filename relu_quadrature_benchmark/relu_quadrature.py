@@ -28,6 +28,7 @@ class CNF:
     def __init__(self):
         self.nvars = 1
         self.clauses = [(1,)]
+        self.input_variables = []  # Independent support: gates are uniquely determined.
         self._gates = {}
 
     def new_var(self):
@@ -68,6 +69,7 @@ class CNF:
 
     def input_word(self, n):
         bits = [self.new_var() for _ in range(n)]
+        self.input_variables.extend(bits)
         # Some solvers infer the variable set from occurrences.
         self.clauses.extend((v, -v) for v in bits)
         return Word(bits + [-1], (1 << n) - 1)

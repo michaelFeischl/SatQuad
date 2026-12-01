@@ -39,7 +39,11 @@ under the special research program Taming complexity in PDE systems (grant SFB F
 \begin{document}
 
 \begin{abstract}
-       We show that any algorithm for counting satisfying assignments of boolean formulas (model counting) can be used to approximate integrals where the integrand is the realization of a neural network. The overhead to translate the quadrature problem into a model counting problem is negligible and new subexponential algorithms for counting 3-SAT solutions translate to super algebraic quadrature algorithms for neural networks without curse of dimensionality. 
+       We show that any algorithm for counting satisfying assignments of boolean formulas (model counting, $\#{\rm SAT}$) can be used to approximate integrals where the integrand is the realization of a neural network. The overhead to translate the quadrature problem into a model counting problem is negligible and new subexponential algorithms for counting 3-SAT solutions translate to super algebraic quadrature algorithms for neural networks without curse of dimensionality.
+For a rectified quadratic family, a sparse model count gives the exact
+integral in subexponential work in the input dimension under the same
+counting assumption, although a single activation pattern can have
+exponentially many curved components.
 \end{abstract}
 \maketitle
 
@@ -70,14 +74,23 @@ In this work, we exploit the finite arithmetic description of a ReLU
 network with rational parameters to evaluate a tensor midpoint sum by
 Boolean model counting. We encode the entire sum in one $3$-CNF formula
 whose satisfying assignments determine the quadrature value exactly.
+A CNF formula is a boolean formula in finitely many variables of the form
+\begin{align*}
+(\circ x_1\vee \ldots \vee \circ x_{n_1})\wedge (\circ x_{n_1+1}\vee \ldots \vee \circ x_{n_2}) \wedge \ldots,
+\end{align*}
+where $\circ$ is either the identity or the negation $\lnot$.
+Roughly, the idea is to encode the input and the output of the neural network in binary up to a given precision $p$ and rewrite the resulting map from $\{0,1\}^{pd}\to\{0,1\}^p$ as a CNF formula (we can even show that each clause of the formula contains at most three variables).
 The construction avoids explicit enumeration of the grid and has size
 polynomial in the network description and the logarithm of the grid
 resolution. We combine this reduction with a second-order quadrature
 error estimate controlled by the network weights. The resulting runtime
 bounds depend on the counting algorithm. Together with new subexponential counting algorithms they yield superalgebraic
 convergence for each fixed network. Section~\ref{sec:counting_quadrature}
-develops the reduction and its analysis, and Section~\ref{sec:rates}
-compares the method with uniform Monte Carlo integration.
+develops the reduction and its analysis. Section~\ref{sec:requ_counting}
+constructs a rectified quadratic family for which a sparse model count
+integrates exactly over exponentially many curved components of a single
+activation pattern. Section~\ref{sec:rates} compares the ReLU method with
+uniform Monte Carlo integration.
 
 \section{Deterministic quadrature via \texorpdfstring{$\#\mathrm{SAT}$}{\#SAT}}
 \label{sec:counting_quadrature}
@@ -651,6 +664,157 @@ and $d+P_\Phi p$ are uniformly bounded, and
 $K_\Phi\leq(r_\Phi2^p)^{L}$ is uniformly bounded as well.
 The constants can therefore be chosen uniformly on that class.
 \end{proof}
+
+\section{A rectified quadratic family with curved activation regions}
+\label{sec:requ_counting}
+
+Let $\rho(t)=\max\{t,0\}^2$ be the rectified quadratic unit
+(ReQU)~\cite{LiTangYu2020RePU}. Fixing all activation signs now gives
+polynomial inequalities. Even in one dimension a single pattern can
+have exponentially many components and still admit a short exact integral.
+For example, $T(t)=4t(1-t)=6\rho(t+2)-10\rho(t+1)-14$ maps $[0,1]$
+onto itself with both units active. For $L\ge1$ put $n=2^L$ and
+$f_L(x)=\rho(T^{\circ L}(x)-1/2)$. The substitution
+$x=(1-\cos\theta)/2$ gives $T^{\circ L}(x)=(1-\cos(n\theta))/2$.
+The last unit is active on $n/2$ intervals, all with the same pattern, yet
+\begin{equation}\label{eq:requ_logistic}
+    \int_0^1 f_L(x)\,dx
+    =\frac18\int_{\{\theta\in[0,\pi]:\,\cos(n\theta)<0\}}
+          \sin\theta\,\cos^2(n\theta)\,d\theta
+    =\frac{n^2}{4(4n^2-1)\cos(\pi/(2n))}.
+\end{equation}
+Indeed, these intervals in $\theta$ have centers $c_j=(2j+1)\pi/n$,
+$0\le j<n/2$, and half-width $a=\pi/(2n)$. Shifting to each center
+leaves the common integral
+$\int_{-a}^a\cos u\,\cos^2(nu)\,du=4n^2\sin a/(4n^2-1)$,
+multiplied by $\sin c_j$. Summing gives $\sum_j\sin c_j=1/\sin(2a)$.
+The half-angle identity thus evaluates~\eqref{eq:requ_logistic} exactly
+with $L$ square roots starting from $\cos(\pi/2)=0$.
+Even the two-point midpoint rule gives $Q_1(f_L)=1/16$, since both
+midpoints map to the fixed point $3/4$. Its error is $O(4^{-L})$
+by~\eqref{eq:requ_logistic}. On finer grids $m\ge2$, direct exact
+evaluation of the recurrence has a different cost. If an iterate has
+odd numerator and reduced denominator $2^b$ with $b\ge3$, the next
+denominator is $2^{2b-2}$. Starting from $b=m+1$ gives exponent
+$2+(m-1)2^L$ after $L$ iterations.
+
+The next family makes the number of components encode an arbitrary sparse
+$3$-CNF. Its geometry is chosen so that each component has the same integral
+and its contribution is reproduced by the midpoint rule at $m=1$.
+
+\begin{proposition}\label{prop:requ_sparse_count}
+Let $F$ be a $3$-CNF on $s\ge1$ declared variables with at most $4s$
+clauses of three literals each (repetitions are allowed). There is an
+explicit scalar ReQU network $\Phi_F$ on $[0,1]^{s+1}$ with
+$O(s)$ neurons and nonzero weights, depth $O(\log(2+s))$, and parameters
+from a fixed finite rational set, such that
+\begin{equation}\label{eq:requ_sparse_count}
+    \int_{[0,1]^{s+1}}\mathcal R_{\Phi_F}
+    =Q_1(\Phi_F)=2^{-s}\#\mathrm{SAT}(F).
+\end{equation}
+Its positive set has exactly $\#\mathrm{SAT}(F)$ connected components.
+All have the same activation signs and each has curved boundary faces.
+For networks given in the layout below, the counting assumption of
+\Cref{cor:counting_complexity} yields a deterministic exact integration
+algorithm taking $\operatorname{poly}(s)\,2^{O(s/\sqrt{\log_2(2+s)})}$
+bit operations.
+\end{proposition}
+
+\begin{proof}
+We first choose an even profile $b$ with two positive intervals $J$ and
+$-J$, where $J=(3/4,5/4)$. We require $b(\pm1)=1$ and
+$\int_J b=2$. To meet both conditions with rational parameters, set
+\[
+    b_0(t)=(64/63)^2\,\rho\bigl(1-(2t^2-17/8)^2\bigr),\qquad
+    b(t)=\bigl(1+\lambda(t^2-1)^2\bigr)b_0(t).
+\]
+The positive set of $b_0$ is $J\cup(-J)$, and $b_0(\pm1)=1$.
+Also $\int_J b_0\le (64/63)^2/2<2$. Thus
+\[
+    \lambda=\frac{2-\int_J b_0(t)\,dt}{\int_J (t^2-1)^2 b_0(t)\,dt}
+\]
+is positive and rational, since both integrands are polynomials with
+rational coefficients on $J$. This fixes $b$ independently of $F$ and $s$.
+
+Write the input as $(x_1,\ldots,x_s,y)$ and set
+\[
+    \eta(y)=(y-1/4)(y-3/4),\qquad t_i=4x_i-2-\eta(y).
+\]
+Discard tautological clauses, retaining all $s$ declared variables.
+For a literal $\ell$ on variable $i$ let $t_\ell=t_i$ if it is positive
+and $t_\ell=-t_i$ otherwise. For each remaining clause $C$ define
+\[
+    v_C=\rho\left(-4\left(2+\sum_{\ell\in C}t_\ell\right)\right),
+    \qquad
+    \mathcal R_{\Phi_F}(x,y)=
+       \rho\left(1-\sum_{C\in F}v_C\right)\prod_{i=1}^s b(t_i).
+\]
+The product restricts the positive set to the choices $t_i\in J$ (true)
+or $t_i\in-J$ (false). Within any such choice, a satisfied clause has
+literal sum at least $3/4-2(5/4)=-7/4$, so $v_C=0$. A false clause
+has literal sum at most $-9/4$, so $v_C\ge1$. The factor multiplying
+the product therefore equals the truth value of $F$ there.
+
+For each fixed $y$, the range of $t_i$ contains both intervals, since
+$|\eta(y)|\le3/16$. The change of variable $dx_i=dt_i/4$ assigns
+integral $1/2$ to each choice. Integrating the product first in $x$ and
+then in $y$ gives mass $2^{-s}$ per satisfying assignment. Each such
+component is the image of a product of open intervals and $[0,1]$
+under $x_i=(t_i+2+\eta(y))/4$. These images are connected and separated
+by the gaps between $J$ and $-J$. Their boundary faces include
+$x_i=(c+2+\eta(y))/4$ for the interval endpoints $c$.
+At either midpoint $y=1/4,3/4$ the shift vanishes. The two midpoints
+in each $x_i$ give $t_i=-1,1$, where $b=1$. The grid thus returns
+the truth value of $F$ twice for each Boolean assignment, proving
+\eqref{eq:requ_sparse_count}.
+
+To realize the arithmetic with the stated activation signs, use
+\[
+    2uv=\rho(K+u+v)-\rho(K+u)-\rho(K+v)+K^2
+\]
+whenever all three arguments are positive. Fixed rational shifts $K$
+suffice for all fixed-degree polynomial calculations on bounded inputs.
+Use $K=1$ in a balanced product tree for the nonnegative factors.
+An affine value $u$ can likewise be passed to the next layer by taking
+the difference of the squares of $K+u+1$ and $K+u$ and subtracting
+$2K+1$, then dividing by two. Compute the profiles and the clause tests
+in parallel and then form the product. This uses $O(s)$ neurons and
+connections with the asserted depth and fixed parameter alphabet.
+On the positive set, the profile rectifiers and the final clause test
+are active, every $v_C$ rectifier is inactive, and the shifted arithmetic
+rectifiers are active. Hence the activation pattern is common to all
+the components.
+
+In this layout the clause tests specify the signed variable incidences
+of $F$, which can be read in polynomial time. On the midpoint grid the
+resulting Boolean predicate is exactly $F$ and is independent of $y$.
+Count $F$ on its $s$ variables and divide by $2^s$.
+The assumed sparse $3$-CNF counting bound gives the claimed cost.
+\end{proof}
+
+Direct evaluation of $Q_1$ visits $2^{s+1}$ grid points. For $3\mid s$,
+the conjunction of $s/3$ clauses on disjoint triples of positive
+literals has $7^{s/3}$ satisfying assignments, so an algorithm listing
+every connected component must output that many items. The counting
+bound in \Cref{prop:requ_sparse_count} beats both enumeration costs in
+the worst case for this family. The comparison concerns those two
+algorithms. Exact integration on this family and sparse model counting
+reduce to one another by~\eqref{eq:requ_sparse_count}.
+
+A uniform Lipschitz bound is also possible, at the cost of a smaller
+output scale. Fix a rational $D>\max\{1,\|b\|_\infty\}$ and replace each
+factor $b$ by $b/D$. On each positive component the chain rule gives
+\[
+   \|\nabla (D^{-s}\mathcal R_{\Phi_F})\|_1
+   \le (4+\|\eta'\|_\infty)\,s\,\frac{\|b'\|_\infty}{D}
+          \left(\frac{\|b\|_\infty}{D}\right)^{s-1}.
+\]
+The realization is continuously differentiable and vanishes off the
+closures of these components. The bound is uniform in $s$ and hence
+controls the Lipschitz constant in the maximum norm. The integral and
+$Q_1$ both become $(2D)^{-s}\#\mathrm{SAT}(F)$. Absolute error strictly
+below $(2D)^{-s}/2$ suffices to recover the count by rounding, whereas the
+supremum of the scaled realization tends to zero as $s$ grows.
 
 \section{Numerical experiments}\label{sec:rates}
 \input{benchmark_results.tex}

@@ -1,0 +1,36 @@
+{
+  "started_utc": "2026-11-30T18:20:15.303383+00:00",
+  "platform": "macOS-14.8.9-arm64-arm-64bit",
+  "python": "3.12.7",
+  "hardware": {
+    "machine_model": "Mac15,12",
+    "chip_type": "Apple M3",
+    "number_processors": "proc 8:4:4",
+    "physical_memory": "24 GB"
+  },
+  "numpy": "2.5.5",
+  "threads": 1,
+  "arguments": {
+    "architectures_from": "/Users/michael/Repositories/SatQuad/relu_quadrature_benchmark/approxmc_timings.csv",
+    "powers": [
+      8,
+      12,
+      16,
+      20
+    ],
+    "repeats": 11,
+    "seed": 20261130,
+    "output": "/Users/michael/Repositories/SatQuad/relu_quadrature_benchmark/plain_mc_timings.csv"
+  },
+  "timing": "Sequential MC trials in one process after warmup. Includes array conversion, RNG setup, uniform full-cube sampling, full dense network evaluation, reduction and averaging. Excludes rational fixture construction. Sample budgets run to completion, without a deadline.",
+  "reference": "Exact integral 3/8. Exact variance 1/384, hence theoretical relative RMSE sqrt(1/(54*N)).",
+  "seeds": "Each independent RNG uses SeedSequence([seed,width,depth,power,repeat]).",
+  "source_sha256": {
+    "benchmark_plain_mc.py": "bae26f4fa347a457fbf9a9a19100139ebd65313ba3d1c04ad5e6445b106d5ba2",
+    "benchmark_approxmc.py": "30be0a6b9873592d877590af3dd9d783a722a3649bfcb8d446253a1bc682d55a",
+    "network_utils.py": "0b2710ac07052677984a071fe50b6ef3c6ef3a86fd45844207de69471d5485b1"
+  },
+  "architecture_source_sha256": "8269c0c6daeb484a738e52aa3db16000b211446b7b6dffc32aa9b975f8e5f64e",
+  "completed_utc": "2026-11-30T18:20:28.653684+00:00",
+  "data_sha256": "9513ec43de6b6b887adfc28bd7c1264f2a8e90c0b0fd4fe424aac763360afd25"
+}

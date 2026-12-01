@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>High-accuracy crossover search</title>
+<style>body{font:16px system-ui;max-width:1250px;margin:40px auto;padding:0 20px;color:#182431}p{line-height:1.6}img{width:100%}table{border-collapse:collapse;width:100%}td,th{padding:8px;border-bottom:1px solid #ddd;text-align:right}</style>
+<h1>Can higher accuracy produce an ApproxMC crossover?</h1>
+<p><strong>No crossover found: no completed ApproxMC setting was both faster and more accurate than a tested plain-MC setting. Plain MC was both faster and more accurate than 6 of 6 fully validated ApproxMC settings.</strong></p><p>Lowest observed ApproxMC validation RMSE: 0.201718% at k=12, ε=0.2, in 11.852 s median. MC with 16,777,216 samples achieved 0.002650% in 3.976 s median (theoretical RMSE 0.003322%).</p>
+<p>One fixed network: eight inputs, hidden width 16, eight hidden layers, exact integral 3/8.
+The prespecified precision/tolerance grid is shown in the screening panel. Each screen uses one seed
+and a 45-second deadline. Every setting that finishes gets 5
+fresh-seed validation trials. Screening estimates are excluded from RMSE. The selection depends only on completion,
+not apparent accuracy. All validation repeats run even if a later one times out; incomplete groups receive no RMSE.
+There are 11 independent plain-MC trials per sample budget. Timing includes compilation and solver setup
+for ApproxMC and sampling, full dense network evaluation and averaging for MC, after warmup.</p>
+<p>At high precision the exact quantized grid mean is 3/8 − 15/(32·2ᵏ). The absolute pre-quantization grid bias is zero
+for this family. The floor bias decreases with k, but increasing k alone does not reduce randomized counting error.
+ApproxMC δ=0.2 throughout. Plain MC has theoretical relative RMSE 1/√(54N).
+References are used only for assessing errors, never to correct either estimator.</p>
+<img src="high_accuracy_comparison.png" alt="High-accuracy time-error comparison and complete screening outcomes">
+<table><tr><th>Method</th><th>Setting</th><th>Completed</th><th>Median seconds</th><th>RMSE %</th><th>Bootstrap interval %</th></tr><tr><td>approxmc</td><td>k=8, ε=0.1</td><td>5/5</td><td>18.885</td><td>0.423928</td><td>0.058231–0.648432</td></tr>
+<tr><td>approxmc</td><td>k=8, ε=0.2</td><td>5/5</td><td>9.022</td><td>0.894561</td><td>0.435760–1.187683</td></tr>
+<tr><td>approxmc</td><td>k=12, ε=0.1</td><td>5/5</td><td>25.569</td><td>0.253823</td><td>0.164702–0.329404</td></tr>
+<tr><td>approxmc</td><td>k=12, ε=0.2</td><td>5/5</td><td>11.852</td><td>0.201718</td><td>0.116462–0.260417</td></tr>
+<tr><td>approxmc</td><td>k=16, ε=0.1</td><td>5/5</td><td>34.641</td><td>0.407617</td><td>0.240092–0.520833</td></tr>
+<tr><td>approxmc</td><td>k=16, ε=0.2</td><td>5/5</td><td>16.705</td><td>0.507646</td><td>0.116462–0.708410</td></tr>
+<tr><td>mc</td><td>N=262,144</td><td>11/11</td><td>0.062</td><td>0.022333</td><td>0.016681–0.027408</td></tr>
+<tr><td>mc</td><td>N=1,048,576</td><td>11/11</td><td>0.247</td><td>0.015200</td><td>0.010297–0.019381</td></tr>
+<tr><td>mc</td><td>N=4,194,304</td><td>11/11</td><td>0.995</td><td>0.005457</td><td>0.004000–0.006725</td></tr>
+<tr><td>mc</td><td>N=16,777,216</td><td>11/11</td><td>3.976</td><td>0.002650</td><td>0.001077–0.003732</td></tr>
+</table>
+<p>Timed-out screening settings (validation not run): k=8, ε=0.05; k=8, ε=0.01; k=12, ε=0.05; k=12, ε=0.01; k=16, ε=0.05; k=16, ε=0.01.
+Timeouts do not establish the eventual accuracy or completed runtime. This finite search cannot exclude a crossover
+at untested settings or longer runtimes. Bootstrap intervals from a small repeat count are descriptive, not PAC guarantees.</p>
+<p><a href="high_accuracy_timings.csv">All raw trials</a> · <a href="high_accuracy_summary.csv">Validation summary</a> ·
+<a href="high_accuracy_timings_environment.json">Protocol, environment and source hashes</a></p></html>

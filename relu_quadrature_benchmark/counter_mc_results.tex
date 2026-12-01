@@ -1,0 +1,24 @@
+\paragraph{Comparison with plain Monte Carlo.}
+We also apply plain Monte Carlo to the identical eight-dimensional networks,
+using $N=2^8,2^{12},2^{16},2^{20}$ independent uniform samples and eleven
+independently seeded repetitions per budget. Evaluation uses the full dense
+network matrices, without a specialized triangular-wave formula. Timings
+include array conversion, random-generator setup, sampling, evaluation and
+averaging; rational fixture creation and warmup are excluded. MC sample
+budgets run to completion without a deadline.
+For this family the output variance is $1/384$, so the theoretical relative
+RMSE is $1/\sqrt{54N}$, independent of width and depth. Plain MC is both
+faster and more accurate at the measured settings than model counting.
+The family has no rare-support difficulty, unlike the earlier bump examples;
+ApproxMC's speedup over GANAK therefore does not imply an advantage over MC.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{counter_mc_comparison.pdf}
+\caption{Measured relative RMSE versus median runtime on identical networks.
+MC uses eleven trials per sample budget; counters use three trials per
+setting. Incomplete counter settings are omitted. Dashed green curves show
+MC's theoretical RMSE at the measured runtimes. Dotted vertical lines mark
+the ten-second counter deadline. Labels indicate MC sample counts; counter circles indicate $k=4$
+and squares indicate $k=6$.}
+\label{fig:counter-mc-comparison}
+\end{figure}

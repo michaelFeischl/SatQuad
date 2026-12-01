@@ -222,6 +222,9 @@ uniform MC. Both axes are logarithmic.}
 \end{figure}
 \clearpage
 '''
+    tex += '\\IfFileExists{approxmc_results.tex}{\\input{approxmc_results.tex}}{}\n'
+    tex += '\\IfFileExists{counter_mc_results.tex}{\\input{counter_mc_results.tex}}{}\n'
+    tex += '\\IfFileExists{high_accuracy_results.tex}{\\input{high_accuracy_results.tex}}{}\n'
     (directory / 'benchmark_results.tex').write_text(tex)
     md = f'''## High-dimensional numerical experiments
 

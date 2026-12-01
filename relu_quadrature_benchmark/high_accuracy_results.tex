@@ -1,0 +1,27 @@
+\paragraph{Higher-accuracy crossover search at width 16 and depth 8.}
+We extend the comparison to output precisions $k=8,12,16$ and counting
+tolerances $\epsilon=0.2,0.1,0.05,0.01$, retaining $\delta=0.2$.
+Every setting receives one screening trial with a 45-second deadline.
+Each completed setting then receives five fresh-seed validation trials;
+screening estimates are excluded from the reported RMSE. Settings with
+incomplete validation receive no RMSE estimate. Plain MC uses eleven
+independent trials at each of $N=2^{18},2^{20},2^{22},2^{24}$ samples.
+For this family the exact grid mean is $3/8-15/(32\cdot2^k)$ for $k\geq4$;
+increasing precision reduces floor bias but not randomized counting error.
+
+No crossover found: no completed ApproxMC setting was both faster and more accurate than a tested plain-MC setting. Plain MC was both faster and more accurate than 6 of 6 fully validated ApproxMC settings.
+
+Lowest observed ApproxMC validation RMSE: 0.201718\% at k=12, $\epsilon$=0.2, in 11.852 s median. MC with 16,777,216 samples achieved 0.002650\% in 3.976 s median (theoretical RMSE 0.003322\%).
+These measurements describe a finite search and do not rule out
+a crossover at untested tolerances or longer runtimes. Timeout records
+provide no accuracy measurement.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{high_accuracy_comparison.pdf}
+\caption{Higher-accuracy comparison on the width-16, depth-8 network.
+The left panel uses only validation trials; ApproxMC error bars are
+descriptive bootstrap intervals. The right panel includes every screening
+setting, with timeout bars showing deadline bounds rather than completed
+runtimes.}
+\label{fig:high-accuracy-search}
+\end{figure}

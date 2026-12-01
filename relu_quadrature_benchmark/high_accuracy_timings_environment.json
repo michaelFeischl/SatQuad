@@ -1,0 +1,87 @@
+{
+  "started_utc": "2026-11-30T18:28:43.368311+00:00",
+  "arguments": {
+    "bits": [
+      8,
+      12,
+      16
+    ],
+    "epsilons": [
+      0.2,
+      0.1,
+      0.05,
+      0.01
+    ],
+    "delta": 0.2,
+    "timeout": 45.0,
+    "repeats": 5,
+    "mc_powers": [
+      18,
+      20,
+      22,
+      24
+    ],
+    "mc_repeats": 11,
+    "seed": 20261201,
+    "output": "/Users/michael/Repositories/SatQuad/relu_quadrature_benchmark/high_accuracy_timings.csv"
+  },
+  "hardware": {
+    "machine_model": "Mac15,12",
+    "chip_type": "Apple M3",
+    "number_processors": "proc 8:4:4",
+    "physical_memory": "24 GB"
+  },
+  "platform": "macOS-14.8.9-arm64-arm-64bit",
+  "python": "3.12.7",
+  "packages": {
+    "pyapproxmc": "4.4.1",
+    "pyganak": "2.9.0",
+    "numpy": "2.5.5",
+    "matplotlib": "3.11.2"
+  },
+  "threads": 1,
+  "architecture": {
+    "width": 16,
+    "depth": 8,
+    "dimension": 8,
+    "reference": "3/8"
+  },
+  "protocol": "One screening seed for every precision/tolerance. All successful settings get five fresh-seed validation trials by default; screening is excluded from RMSE. A screening timeout skips validation, without imputing error or additional timeouts. Validation timeouts do not stop remaining repeats. All jobs run sequentially.",
+  "timing": "Counters use fresh warmed workers with a deadline after READY, including build, setup, clause transfer, count and postprocessing. MC includes array conversion, RNG setup, sampling, dense network evaluation and averaging; fixed budgets run to completion.",
+  "reference": "For k>=4 exact discretized mean is 3/8 - 15/(32*2^k). MC theoretical relative RMSE is 1/sqrt(54*N). Neither estimator uses these oracles.",
+  "source_sha256": {
+    "benchmark_high_accuracy.py": "d040aeddb3c55d1a91660a03c62eb925a6c501e08e5aec26ddf5d2407971862c",
+    "benchmark_approxmc.py": "30be0a6b9873592d877590af3dd9d783a722a3649bfcb8d446253a1bc682d55a",
+    "benchmark_plain_mc.py": "bae26f4fa347a457fbf9a9a19100139ebd65313ba3d1c04ad5e6445b106d5ba2",
+    "relu_quadrature.py": "063575b03329df401e502a2a6673fe349cf39c4780616b5d25ce49f8cacb3a21",
+    "network_utils.py": "0b2710ac07052677984a071fe50b6ef3c6ef3a86fd45844207de69471d5485b1"
+  },
+  "screening_successful_settings": [
+    [
+      16,
+      0.1
+    ],
+    [
+      12,
+      0.2
+    ],
+    [
+      12,
+      0.1
+    ],
+    [
+      8,
+      0.2
+    ],
+    [
+      8,
+      0.1
+    ],
+    [
+      16,
+      0.2
+    ]
+  ],
+  "completed_utc": "2026-11-30T18:45:55.156159+00:00",
+  "data_sha256": "f5b4690135fcbbe388b6eb72f7f59d3de5cf57dcb078c37847472df7438e551f"
+}

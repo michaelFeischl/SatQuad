@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>ApproxMC width/depth experiment</title>
+<style>body{font:16px system-ui;max-width:1200px;margin:40px auto;padding:0 20px;color:#182431}img{width:100%}table{border-collapse:collapse;width:100%}td,th{padding:7px;border-bottom:1px solid #ddd;text-align:right}p{line-height:1.6}</style>
+<h1>ApproxMC: time versus accuracy on wider and deeper networks</h1>
+<p>Eight input dimensions; widths 16, 32, 64, 128;
+up to 8 nonlinear hidden layers. The output is
+F(x)=1/8 + (1/16)∑ᵢ Tₙᵈ(xᵢ), where Tₙ is a triangular wave with n=width/16 peaks.
+Each composition preserves the uniform distribution, so the integral is exactly 3/8
+and the output range stays [1/8,5/8]. All layers change the function; there is no identity padding.
+The family is separable and structured; this is not a scaling law for arbitrary dense networks.</p>
+<p>Input precision m=k+depth·log₂(width/8) resolves every fold. The exact discretized
+reference uses integer convolution, computed outside the timers. Increasing width/depth
+also increases required input precision; runtime measures this combined cost.
+ApproxMC uses XOR hashing on the input and threshold bits with unique gate extensions.
+Its ε parameter controls a multiplicative count tolerance, not total integration error;
+δ=0.2 gives per-call confidence 80%. Ganak uses its default probabilistic cache.
+See <a href="https://github.com/meelgroup/approxmc">ApproxMC documentation</a>.</p>
+<p>Fresh workers run sequentially in a seeded shuffled order. Timings include compilation,
+solver initialization, clause transfer, counting and postprocessing, after imports and warmup.
+3 repeats estimate empirical RMSE; they do not validate the nominal confidence level.
+Timeouts are censored. Table statistics use completed trials only and must be read with
+completion counts; plots omit groups with any timeout. Gray accuracy lines show exact-count
+quadrature bias. Incomplete groups provide no overall accuracy estimate.</p>
+<p>Width 16, depth 1, k=6: ApproxMC at epsilon=0.4 took 0.358 seconds (median), with 1.80% relative RMSE. Ganak took 4.788 seconds with 1.95% relative error, giving 13.4 times speedup at the measured accuracies.</p><p>Width 16, depth 8, k=6: ApproxMC at epsilon=0.4 took 5.575 seconds (median), with 2.17% relative RMSE. All 3 Ganak trials exceeded 10 seconds.</p><p>Width 128, depth 1, k=6: ApproxMC at epsilon=0.8 took 3.888 seconds (median), with 4.96% relative RMSE. All 3 Ganak trials exceeded 10 seconds.</p>
+<img src="approxmc_scaling.png" alt="Runtime and relative RMSE versus width and depth">
+<p><a href="approxmc_timings.csv">Raw trials</a> · <a href="approxmc_summary.csv">Summary CSV</a> ·
+<a href="approxmc_timings_environment.json">Environment and source hashes</a></p>
+<table><thead><tr><th>Width</th><th>Depth</th><th>k</th><th>Counter</th><th>ε</th><th>Completed</th><th>Median s</th><th>RMSE %</th></tr></thead><tbody><tr><td>16</td><td>1</td><td>4</td><td>approxmc</td><td>0.4</td><td>3/3</td><td>0.254</td><td>6.72</td></tr>
+<tr><td>16</td><td>1</td><td>4</td><td>approxmc</td><td>0.8</td><td>3/3</td><td>0.164</td><td>8.07</td></tr>
+<tr><td>16</td><td>1</td><td>4</td><td>ganak</td><td>0.0</td><td>3/3</td><td>1.506</td><td>7.81</td></tr>
+<tr><td>16</td><td>1</td><td>6</td><td>approxmc</td><td>0.4</td><td>3/3</td><td>0.358</td><td>1.80</td></tr>
+<tr><td>16</td><td>1</td><td>6</td><td>approxmc</td><td>0.8</td><td>3/3</td><td>0.215</td><td>2.41</td></tr>
+<tr><td>16</td><td>1</td><td>6</td><td>ganak</td><td>0.0</td><td>3/3</td><td>4.788</td><td>1.95</td></tr>
+<tr><td>16</td><td>2</td><td>4</td><td>approxmc</td><td>0.4</td><td>3/3</td><td>0.518</td><td>9.49</td></tr>
+<tr><td>16</td><td>2</td><td>4</td><td>approxmc</td><td>0.8</td><td>3/3</td><td>0.332</td><td>8.51</td></tr>
+<tr><td>16</td><td>2</td><td>4</td><td>ganak</td><td>0.0</td><td>3/3</td><td>5.046</td><td>7.81</td></tr>
+<tr><td>16</td><td>2</td><td>6</td><td>approxmc</td><td>0.4</td><td>3/3</td><td>0.705</td><td>3.61</td></tr>
+<tr><td>16</td><td>2</td><td>6</td><td>approxmc</td><td>0.8</td><td>3/3</td><td>0.483</td><td>6.48</td></tr>
+<tr><td>16</td><td>2</td><td>6</td><td>ganak</td><td>0.0</td><td>0/3</td><td>—</td><td>—</td></tr>
+<tr><td>16</td><td>4</td><td>4</td><td>approxmc</td><td>0.4</td><td>3/3</td><td>1.259</td><td>8.05</td></tr>
+<tr><td>16</td><td>4</td><td>4</td><td>approxmc</td><td>0.8</td><td>3/3</td><td>0.777</td><td>7.22</td></tr>
+<tr><td>16</td><td>4</td><td>4</td><td>ganak</td><td>0.0</td><td>3/3</td><td>7.130</td><td>7.81</td></tr>
+<tr><td>16</td><td>4</td><td>6</td><td>approxmc</td><td>0.4</td><td>3/3</td><td>1.843</td><td>3.07</td></tr>
+<tr><td>16</td><td>4</td><td>6</td><td>approxmc</td><td>0.8</td><td>3/3</td><td>1.269</td><td>3.99</td></tr>
+<tr><td>16</td><td>4</td><td>6</td><td>ganak</td><td>0.0</td><td>0/3</td><td>—</td><td>—</td></tr>
+<tr><td>16</td><td>8</td><td>4</td><td>approxmc</td><td>0.4</td><td>3/3</td><td>5.350</td><td>7.70</td></tr>
+<tr><td>16</td><td>8</td><td>4</td><td>approxmc</td><td>0.8</td><td>3/3</td><td>4.683</td><td>7.01</td></tr>
+<tr><td>16</td><td>8</td><td>4</td><td>ganak</td><td>0.0</td><td>0/3</td><td>—</td><td>—</td></tr>
+<tr><td>16</td><td>8</td><td>6</td><td>approxmc</td><td>0.4</td><td>3/3</td><td>5.575</td><td>2.17</td></tr>
+<tr><td>16</td><td>8</td><td>6</td><td>approxmc</td><td>0.8</td><td>3/3</td><td>4.419</td><td>4.81</td></tr>
+<tr><td>16</td><td>8</td><td>6</td><td>ganak</td><td>0.0</td><td>0/3</td><td>—</td><td>—</td></tr>
+<tr><td>32</td><td>1</td><td>4</td><td>approxmc</td><td>0.4</td><td>3/3</td><td>0.716</td><td>6.96</td></tr>
+<tr><td>32</td><td>1</td><td>4</td><td>approxmc</td><td>0.8</td><td>3/3</td><td>0.412</td><td>4.96</td></tr>
+<tr><td>32</td><td>1</td><td>4</td><td>ganak</td><td>0.0</td><td>0/3</td><td>—</td><td>—</td></tr>
+<tr><td>32</td><td>1</td><td>6</td><td>approxmc</td><td>0.4</td><td>3/3</td><td>0.997</td><td>3.45</td></tr>
+<tr><td>32</td><td>1</td><td>6</td><td>approxmc</td><td>0.8</td><td>3/3</td><td>0.630</td><td>5.10</td></tr>
+<tr><td>32</td><td>1</td><td>6</td><td>ganak</td><td>0.0</td><td>0/3</td><td>—</td><td>—</td></tr>
+<tr><td>64</td><td>1</td><td>4</td><td>approxmc</td><td>0.4</td><td>3/3</td><td>2.714</td><td>7.70</td></tr>
+<tr><td>64</td><td>1</td><td>4</td><td>approxmc</td><td>0.8</td><td>3/3</td><td>2.020</td><td>9.24</td></tr>
+<tr><td>64</td><td>1</td><td>4</td><td>ganak</td><td>0.0</td><td>0/3</td><td>—</td><td>—</td></tr>
+<tr><td>64</td><td>1</td><td>6</td><td>approxmc</td><td>0.4</td><td>3/3</td><td>3.281</td><td>3.90</td></tr>
+<tr><td>64</td><td>1</td><td>6</td><td>approxmc</td><td>0.8</td><td>3/3</td><td>2.585</td><td>13.71</td></tr>
+<tr><td>64</td><td>1</td><td>6</td><td>ganak</td><td>0.0</td><td>0/3</td><td>—</td><td>—</td></tr>
+<tr><td>128</td><td>1</td><td>4</td><td>approxmc</td><td>0.4</td><td>3/3</td><td>5.763</td><td>7.44</td></tr>
+<tr><td>128</td><td>1</td><td>4</td><td>approxmc</td><td>0.8</td><td>3/3</td><td>3.959</td><td>3.61</td></tr>
+<tr><td>128</td><td>1</td><td>4</td><td>ganak</td><td>0.0</td><td>0/3</td><td>—</td><td>—</td></tr>
+<tr><td>128</td><td>1</td><td>6</td><td>approxmc</td><td>0.4</td><td>2/3</td><td>5.870</td><td>1.65</td></tr>
+<tr><td>128</td><td>1</td><td>6</td><td>approxmc</td><td>0.8</td><td>3/3</td><td>3.888</td><td>4.96</td></tr>
+<tr><td>128</td><td>1</td><td>6</td><td>ganak</td><td>0.0</td><td>0/3</td><td>—</td><td>—</td></tr>
+</tbody></table></html>
