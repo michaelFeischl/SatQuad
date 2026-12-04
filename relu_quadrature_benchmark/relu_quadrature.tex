@@ -97,10 +97,11 @@ convergence for each fixed network. Section~\ref{sec:counting_quadrature}
 develops the reduction and its analysis. Section~\ref{sec:requ_counting}
 constructs a rectified quadratic family for which a sparse model count
 integrates exactly over exponentially many curved components of a single
-activation pattern. Section~\ref{sec:rates} compares the ReLU method with
-uniform Monte Carlo integration.
-develops the reduction and its analysis, and Section~\ref{sec:rates}
-compares the method with uniform Monte Carlo integration.
+activation pattern. Section~\ref{sec:relu_growing_dimension} gives a ReLU
+class on which the counter evaluates a growing midpoint grid in
+$2^{o(d)}$ work and compares this bound with tabulation and exact
+integration by cells. Section~\ref{sec:rates} compares the ReLU method
+with uniform Monte Carlo integration.
 
 \paragraph{General notation.}
 A Boolean variable takes values in $\{0,1\}$, and a literal is a variable or its negation.
@@ -870,6 +871,173 @@ controls the Lipschitz constant in the maximum norm. The integral and
 $Q_1$ both become $(2D)^{-s}\#\mathrm{SAT}(F)$. Absolute error strictly
 below $(2D)^{-s}/2$ suffices to recover the count by rounding, whereas the
 supremum of the scaled realization tends to zero as $s$ grows.
+
+\section{Subexponential work in the input dimension for ReLU networks}
+\label{sec:relu_growing_dimension}
+
+Fix positive integers $r,A,C,H_0$ and a nonnegative integer $p$,
+all independent of $d$ and $m$. Let $\mathcal F_d$ consist of scalar
+ReLU networks on $[0,1]^d$ with $H\le H_0d$ hidden neurons, at most
+$r$ nonzero incoming weights at each neuron (including the output),
+integer weights in $[-A,A]$, and biases in $2^{-p}\mathbb Z\cap[-A,A]$.
+Every hidden activation is required to lie in $[0,C]$ on the cube.
+This range is part of the class definition and is available to the
+algorithm. The depth and the connectivity may vary with $d$.
+
+\begin{proposition}\label{prop:relu_growing_dimension}
+Under the sparse exact counting assumption of \Cref{cor:counting_complexity},
+a uniform deterministic algorithm computes the exact midpoint sum $Q_m(\Phi)$
+for every $\Phi\in\mathcal F_d$ in
+\begin{equation}\label{eq:relu_growing_work}
+    \operatorname{poly}(d,m)\,2^{O(dm/\sqrt{\log_2(2+dm)})}
+\end{equation}
+bit operations. In particular, if $m=m(d)\to\infty$ and
+$m=o(\sqrt{\log_2 d})$, this cost is $2^{o(d)}$.
+On the subclass whose realizations are $1$-Lipschitz in the maximum
+norm, the same computation gives a uniform absolute integration error
+at most $2^{-m-1}$.
+\end{proposition}
+
+\begin{proof}
+Set $D=2^{\max\{p,m+1\}}$. Every midpoint coordinate and every bias
+is an integer multiple of $1/D$. Integer weights preserve this scale
+through every layer, as does ReLU. When forming an affine sum, each partial
+sum, including the bias, has magnitude at most $A+rA\max\{1,C\}$.
+Thus one signed word length $B=m+O(1)$ suffices for all numerators,
+including that of the scalar output. This is where the range assumption
+removes the depth dependence in~\eqref{eq:counting_size}.
+
+Multiplication by a bounded integer uses a constant number of shifts
+and additions. Each neuron therefore needs $O(B)$ Boolean gates for
+its affine map and, at a hidden neuron, its sign test and ReLU.
+In addition to the $dm$ grid bits, introduce $B$ free threshold bits
+encoding $0\le t<2^B$. For grid index $\boldsymbol j$, write
+$U_{\boldsymbol j}=D\realization_\Phi(\bx_{\boldsymbol j})$ and accept
+if $t<U_{\boldsymbol j}+2^{B-1}$. The gate encoding in the proof of
+\Cref{thm:counting_quadrature} gives a $3$-CNF $\alpha$ with
+$O(dm+(H+1)B)=O(dm)$ variables and at most four clauses per variable.
+Each accepted input has a unique assignment to the gate variables, so
+\[
+    Q_m(\Phi)=
+    \frac{\#\mathrm{SAT}(\alpha)-2^{dm+B-1}}{D\,2^{dm}}.
+\]
+Construction and recovery take polynomial time in $d,m$. Applying the
+sparse counting bound gives~\eqref{eq:relu_growing_work}. Its base-two
+logarithm divided by $d$ tends to zero when $m=o(\sqrt{\log_2 d})$.
+Finally, every point of a grid cell is within maximum-norm distance
+$2^{-m-1}$ of its midpoint. Integrating the Lipschitz bound on each
+cell proves the error estimate.
+\end{proof}
+
+For example, $m=\lceil(\log_2(2+d))^{1/4}\rceil$ gives both growing
+precision and a sublinear exponent in $d$. This is a joint bound in
+$d,m$ for exact evaluation of $Q_m$. The superalgebraic error rate in
+\Cref{cor:counting_complexity} takes the work budget to infinity for a
+fixed network.
+
+\paragraph{Grid traversal, activation patterns, and convex cells.}
+Grid traversal visits $2^{dm}$ points. To see the cost of listing
+affine pieces even on the $1$-Lipschitz subclass, let $G$ be a
+bounded-degree expander on $d$ vertices and consider
+\[
+    f_G(x)=\min_{\{u,v\}\in E(G)}\max(x_u,x_v).
+\]
+Compute the edge maxima in parallel, followed by a balanced tree of
+minima. For $a,b\in[0,1]$, the identities
+$\max(a,b)=b+\sigma(a-b)$ and $\min(a,b)=a-\sigma(a-b)$ implement
+each operation in two layers by copying the required operand. Every
+hidden value lies in $[0,1]$. Thus $f_G$ belongs to the class for
+fixed constants, with fan-in two, weights in $\{-1,0,1\}$, zero biases,
+and $O(d)$ neurons. Both extrema preserve the $1$-Lipschitz bound in
+the maximum norm.
+
+The graph has an induced matching of $k=\Omega(d)$ edges. Indeed, each
+greedy choice removes only a bounded number of edges incident to the
+chosen endpoints or their neighbors. Pick two distinct one-dimensional
+grid values $a<b$. Assign $(a,b)$ or $(b,a)$ independently to the ends
+of each chosen edge, and set all other coordinates to $b$. Every edge
+then has an endpoint at $b$, so all $2^k$ points have $f_G=b$. The
+signs of the $k$ first-layer differences distinguish their activation
+patterns. The midpoint of any two distinct such points has both
+coordinates of some chosen edge equal to $(a+b)/2$, hence its value
+is less than $b$. A convex set on which $f_G$ is affine can therefore
+contain at most one of the marked points. Explicitly listing the
+feasible patterns or covering the cube by convex affine pieces for
+exact integration requires $2^{\Omega(d)}$ items in the worst case.
+
+\paragraph{Tabulating intermediate values.}
+With $K=2^m$, every scalar register has $O(K)$ possible values. Exact
+variable elimination uses one factor for each neuron and its parents.
+Given an elimination order of induced width $w_*$
+(the maximum number of remaining neighbors after fill-in), the
+full-table bound is $\operatorname{poly}(d,m)(O(K))^{w_*+1}$
+\cite{Dechter1999Bucket}. It gives a sublinear exponent when
+$m(w_*+1)=o(d)$. For the network above, the factor computing
+$\sigma(x_u-x_v)$ joins $x_u$ and $x_v$ in the interaction graph for
+every edge of $G$. This graph therefore contains $G$. Choosing
+bounded-degree expanders of treewidth $\Omega(d)$ \cite{GroheMarx2009}
+forces every elimination order on these networks to have width $\Omega(d)$.
+Small tables are possible when the inputs separate. For instance, if
+$G$ consists of $d/2$ disjoint edges, independence gives
+\[
+    Q_m(f_G)=\frac{1}{2K}+\frac1K\sum_{j=1}^{K-1}
+                       \bigl(1-(j/K)^2\bigr)^{d/2}.
+\]
+Indeed, a single pair maximum lies among the lowest $j$ grid values
+with probability $(j/K)^2$. Thus just $K-1$ tail probabilities suffice
+for this example despite its exponentially many feasible patterns.
+
+\paragraph{Other counting and integration algorithms.}
+Exact verification by subdivision counts a box at once when the output
+predicate is constant there \cite[Sec.~3.2]{Marzari2023DNN}. Apply it to
+the grid predicate $f_G>(a+b)/2$. An axis-aligned box containing two
+marked points also contains a grid point with both endpoints of a
+differing matching edge set to $a$. The predicate fails at that point.
+Thus any partition into constant-predicate boxes needs at least $2^k$
+boxes, even for one output threshold. Symbolic execution with an integer
+counter, as in \cite{Downing2024VerQ}, can count many inputs on each
+explored path. The path count is already exponential for a traversal
+that branches on the activation signs above.
+
+Digit automata offer a different trade-off \cite{BoigelotLatour2004}.
+For a fixed activation pattern, the scaled computation and the threshold
+test give $O(d+H)$ integer linear constraints of bounded arity and
+bounded coefficients. Assign zero preactivations to the inactive branch
+and introduce a nonnegative slack for each inequality. Processing the
+$m+O(1)$ bit positions from least to most significant needs only a bounded
+carry per equality, since the sum of absolute coefficients in each row
+is bounded. Enumerating all carry vectors and all bit columns of
+the $O(d+H)$ registers costs $2^{O(d+H)}$ per position up to polynomial
+factors. Summing over the disjoint patterns gives a bound of
+$\operatorname{poly}(d,m)2^{O(d)}$ for this construction. Its exponent
+is independent of the word length but can still be linear in $d$.
+
+Barvinok's polynomial-time lattice-point count applies in fixed
+dimension \cite{Barvinok1994}. Applied separately to affine cells, its
+bound also incurs the cost of listing the cells. For the continuous
+integral, the volume algorithm of \cite[Theorem~1]{LairezMezzarobbaSafey2019}
+has nearly linear bit complexity in the requested precision for fixed
+defining polynomials. As $d$ grows here, the dimension and the
+description of the sets vary. That precision estimate gives no
+$2^{o(d)}$ bit bound for this family.
+
+\paragraph{A matching bound by direct tensor contraction.}
+The Boolean tensor contraction theorem underlying the sparse counter
+also gives~\eqref{eq:relu_growing_work} directly
+\cite[Theorem~D.1]{OpenAI2026ETH}. Represent each gate of the bit
+circuit by its truth table, impose the accepting output, and copy bits
+of fan-out greater than one by trees of equality tensors. Subdividing
+wires by equality tensors makes the graph bipartite. It has bounded
+degree and $O(dm)$ edges. Summing over free bits counts the accepted
+grid and threshold pairs, including a factor of two for each unused
+free bit. Computation modulo $2^{dm+B+1}$ recovers this integer
+exactly, so the modulus requires only $O(dm)$ bits as in the theorem.
+Consequently the sublinear exponent is shared by the sparse CNF count
+and direct contraction. The exponential lower bounds above concern
+algorithms that explicitly visit the indicated points, cells, or boxes.
+Randomized approximation has a different cost as well. Since outputs
+are uniformly bounded, a sample mean reaches absolute error $2^{-m}$
+at fixed confidence with $O(2^{2m})$ independent evaluations.
 
 \section{Numerical experiments}\label{sec:rates}
 \input{benchmark_results.tex}
